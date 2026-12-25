@@ -1,0 +1,3990 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" id="meta-theme-color" content="#faf8f5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Ateliê Literário">
+  <title>Ateliê Literário — Minhas Histórias</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fontes Editoriais (Inter, Lora e Playfair Display) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Lora:ital,wght@0,400;0,500;0,600;1,400&amp;family=Playfair+Display:ital,wght@0,600;0,700;1,500&amp;display=swap" rel="stylesheet">
+
+  <!-- Ícones Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style id="app-custom-styles">
+    /* ============================================================
+       TOKENS DE TEMA (CLARO, SÉPIA E ESCURO)
+       ============================================================ */
+    :root,
+    html[data-theme="light"] {
+      --bg-page: #faf8f5;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f2ede6;
+      --border-theme: #e6dfd5;
+      --text-primary: #1f1b18;
+      --text-secondary: #595048;
+      --text-muted: #8c8176;
+      --accent: #9a5b3b;
+      --accent-hover: #7f472b;
+      --accent-soft: rgba(154, 91, 59, 0.12);
+    }
+
+    html[data-theme="sepia"] {
+      --bg-page: #f4ecd8;
+      --bg-surface: #fbf6e9;
+      --bg-subtle: #eadfc5;
+      --border-theme: #dcd0b4;
+      --text-primary: #2d241b;
+      --text-secondary: #5b4c3c;
+      --text-muted: #8a7863;
+      --accent: #8c4a27;
+      --accent-hover: #6f381b;
+      --accent-soft: rgba(140, 74, 39, 0.14);
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #131211;
+      --bg-surface: #1c1a18;
+      --bg-subtle: #262320;
+      --border-theme: #332f2b;
+      --text-primary: #f2ece4;
+      --text-secondary: #bfb6aa;
+      --text-muted: #8b8176;
+      --accent: #d98c5f;
+      --accent-hover: #e6a077;
+      --accent-soft: rgba(217, 140, 95, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    button,
+    a,
+    label {
+      touch-action: manipulation;
+    }
+
+    .pb-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Evita zoom automático indesejado ao focar campos no iOS */
+    @media (max-width: 639px) {
+      input[type="text"],
+      input[type="search"],
+      input[type="url"],
+      textarea,
+      select {
+        font-size: 16px !important;
+      }
+    }
+
+    .font-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .font-reading {
+      font-family: 'Lora', Georgia, serif;
+    }
+
+    .surface {
+      background-color: var(--bg-surface);
+      border-color: var(--border-theme);
+    }
+
+    .subtle-bg {
+      background-color: var(--bg-subtle);
+    }
+
+    .border-theme {
+      border-color: var(--border-theme);
+    }
+
+    .text-sec {
+      color: var(--text-secondary);
+    }
+
+    .text-mut {
+      color: var(--text-muted);
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: #ffffff;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-accent:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .btn-accent:active {
+      transform: scale(0.98);
+    }
+
+    .input-field {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-theme);
+      color: var(--text-primary);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .story-card {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    @media (hover: hover) {
+      .story-card:hover {
+        transform: translateY(-4px);
+      }
+    }
+
+    .line-clamp-1 {
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    .dropzone-active {
+      border-color: var(--accent) !important;
+      background-color: var(--accent-soft) !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ============================================================
+       CABEÇALHO FIXO (NAVEGAÇÃO + TEMAS + AÇÕES)
+       ============================================================ -->
+  <header translate="no" class="sticky top-0 z-30 border-b border-theme backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-page) 88%, transparent);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Marca / Voltar à Estante -->
+      <button type="button" onclick="navigateTo('library')" class="flex items-center gap-2.5 text-left group focus:outline-none min-w-0">
+        <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-sm" style="background-color: var(--accent); color: #ffffff;">
+          <i data-lucide="book-open-text" class="w-5 h-5"></i>
+        </span>
+        <div class="truncate">
+          <div class="font-display font-bold text-base sm:text-lg leading-tight truncate">
+            Ateliê Literário
+          </div>
+          <div class="text-[11px] text-mut hidden sm:block leading-tight">
+            Estante pessoal de histórias &amp; mangás
+          </div>
+        </div>
+      </button>
+
+      <!-- Controles à Direita -->
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Seletor de Temas (Desktop/Tablet) -->
+        <div class="hidden sm:flex items-center p-1 rounded-xl subtle-bg border border-theme">
+          <button type="button" id="theme-btn-light" onclick="setTheme('light')" title="Tema Claro" class="px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1 transition-colors surface shadow-sm text-[var(--accent)] font-semibold">
+            <i data-lucide="sun" class="w-3.5 h-3.5"></i>
+            <span class="hidden md:inline">Claro</span>
+          </button>
+          <button type="button" id="theme-btn-sepia" onclick="setTheme('sepia')" title="Tema Sépia" class="px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1 transition-colors text-sec hover:text-[var(--text-primary)]">
+            <i data-lucide="coffee" class="w-3.5 h-3.5"></i>
+            <span class="hidden md:inline">Sépia</span>
+          </button>
+          <button type="button" id="theme-btn-dark" onclick="setTheme('dark')" title="Tema Escuro" class="px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1 transition-colors text-sec hover:text-[var(--text-primary)]">
+            <i data-lucide="moon" class="w-3.5 h-3.5"></i>
+            <span class="hidden md:inline">Escuro</span>
+          </button>
+        </div>
+
+        <!-- Botão de Tema Compacto (Mobile) -->
+        <button type="button" onclick="cycleTheme()" title="Alternar tema" class="sm:hidden px-3 py-2 rounded-xl subtle-bg border border-theme text-sec inline-flex items-center gap-1.5 text-xs font-medium">
+          <i data-lucide="palette" class="w-4 h-4 text-[var(--accent)]"></i>
+          <span>Tema</span>
+        </button>
+
+        <!-- Novo Card (Desktop/Tablet) -->
+        <button type="button" onclick="openCardCreator()" class="hidden sm:inline-flex px-3 py-2 rounded-xl surface border border-theme hover:border-[var(--accent)] text-xs sm:text-sm font-semibold items-center gap-1.5 transition-colors">
+          <i data-lucide="plus-square" class="w-4 h-4 text-[var(--accent)]"></i>
+          <span class="hidden md:inline">Novo Card</span>
+        </button>
+
+        <!-- Publicar Capítulo (Desktop/Tablet) -->
+        <button type="button" onclick="openPublishForm()" class="hidden sm:inline-flex btn-accent px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm items-center gap-1.5">
+          <i data-lucide="feather" class="w-4 h-4"></i>
+          <span>Publicar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       CONTEÚDO PRINCIPAL (VIEWS DINÂMICAS)
+       ============================================================ -->
+  <main id="app-main" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-10"></main>
+
+  <!-- ============================================================
+       RODAPÉ COM BACKUP LOCAL E SINCRONIZAÇÃO VERCEL
+       ============================================================ -->
+  <footer translate="no" class="mt-auto border-t border-theme subtle-bg/40 pb-20 sm:pb-0">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-mut">
+      <div class="flex items-center gap-2 text-center sm:text-left">
+        <i data-lucide="shield-check" class="w-4 h-4 text-[var(--accent)] shrink-0"></i>
+        <span>Suas histórias, ilustrações e mangás ficam salvos localmente neste navegador.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="openBackupModal('export')" class="px-3.5 py-2 rounded-xl surface border border-theme hover:border-[var(--accent)] text-sec font-medium inline-flex items-center gap-1.5 transition-colors">
+          <i data-lucide="cloud-upload" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+          <span>Exportar / Sincronizar</span>
+        </button>
+        <button type="button" onclick="openBackupModal('import')" class="px-3.5 py-2 rounded-xl surface border border-theme hover:border-[var(--accent)] text-sec font-medium inline-flex items-center gap-1.5 transition-colors">
+          <i data-lucide="upload" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+          <span>Importar Backup</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       BARRA INFERIOR MOBILE (ESTILO APP)
+       ============================================================ -->
+  <nav id="mobile-bottom-nav" translate="no" class="sm:hidden fixed bottom-0 inset-x-0 z-30 border-t border-theme backdrop-blur-md pb-safe" style="background-color: color-mix(in srgb, var(--bg-surface) 94%, transparent);">
+    <div class="grid grid-cols-3 h-16 px-2">
+      <button type="button" id="mobile-nav-library" onclick="navigateTo('library')" class="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors">
+        <i data-lucide="library" class="w-5 h-5"></i>
+        <span>Estante</span>
+      </button>
+      <button type="button" id="mobile-nav-card" onclick="openCardCreator()" class="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-sec transition-colors">
+        <i data-lucide="plus-square" class="w-5 h-5"></i>
+        <span>Novo Card</span>
+      </button>
+      <button type="button" id="mobile-nav-publish" onclick="openPublishForm()" class="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors">
+        <i data-lucide="feather" class="w-5 h-5"></i>
+        <span>Publicar</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Input oculto para troca rápida de capa no card -->
+  <input type="file" id="quick-cover-input" accept="image/*" class="hidden" onchange="handleQuickCoverChange(event)">
+
+  <!-- ============================================================
+       MODAL: CRIADOR INTERATIVO DE CARDS (CRIAR / EDITAR)
+       ============================================================ -->
+  <div id="card-creator-modal" translate="no" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm p-0 sm:p-4 flex items-end sm:items-center justify-center overflow-y-auto" onclick="if (event.target === this) closeCardCreator()">
+    <div class="surface border-t sm:border rounded-t-3xl sm:rounded-3xl max-w-3xl w-full max-h-[92dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl sm:my-auto fade-in">
+      <div class="flex items-start justify-between gap-3 pb-4 border-b border-theme">
+        <div>
+          <h2 id="card-creator-heading" class="font-display font-bold text-xl">
+            Criar Novo Card
+          </h2>
+          <p class="text-xs text-mut mt-0.5">
+            Personalize a capa, formato e detalhes da história. Nenhum campo é obrigatório.
+          </p>
+        </div>
+        <button type="button" onclick="closeCardCreator()" class="p-2 rounded-xl subtle-bg text-sec" aria-label="Fechar criador de card">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-6 pt-5">
+        <!-- Pré-visualização ao vivo 3:4 (aceita arrastar e soltar foto) -->
+        <div class="md:col-span-2 flex flex-col items-center">
+          <div id="card-preview-dropzone" ondragover="event.preventDefault(); this.classList.add('dropzone-active')" ondragleave="this.classList.remove('dropzone-active')" ondrop="handleCardCoverDrop(event)" class="w-48 sm:w-56 md:w-full max-w-[230px] aspect-[3/4] rounded-2xl overflow-hidden shadow-lg relative border-2 border-transparent transition-all flex flex-col justify-end">
+            <div id="card-preview-bg" class="absolute inset-0"></div>
+            <img id="card-preview-img" src="" alt="Prévia da capa" class="hidden absolute inset-0 w-full h-full object-cover">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/10"></div>
+
+            <!-- Selos na prévia -->
+            <div class="absolute top-3 left-3 flex flex-wrap gap-1.5 z-10">
+              <span id="card-preview-format-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/90 text-white backdrop-blur-sm">
+                HQ / Mangá
+              </span>
+              <span id="card-preview-lang-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/60 text-white backdrop-blur-sm">
+                EN
+              </span>
+              <span id="card-preview-hidden-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/65 text-white backdrop-blur-sm">
+                Oculta
+              </span>
+            </div>
+
+            <!-- Texto na base do card -->
+            <div class="relative z-10 p-4 text-white">
+              <div id="card-preview-title" class="font-display font-bold text-base leading-snug line-clamp-2">
+                Título da História
+              </div>
+              <div id="card-preview-subtitle" class="text-[11px] text-white/80 mt-1 line-clamp-2 hidden"></div>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-mut text-center mt-2.5">
+            Arraste uma imagem sobre a capa acima ou escolha abaixo.
+          </p>
+        </div>
+
+        <!-- Campos de Personalização -->
+        <div class="md:col-span-3 space-y-4">
+          <!-- Formato da História -->
+          <div>
+            <label class="block text-xs font-semibold text-sec mb-1.5">Formato da obra</label>
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-xl subtle-bg border border-theme">
+              <button type="button" id="card-fmt-text" onclick="setCardCreatorFormat('text')" class="py-2 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                <span>Texto / Conto</span>
+              </button>
+              <button type="button" id="card-fmt-comic" onclick="setCardCreatorFormat('comic')" class="py-2 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="panels-top-left" class="w-3.5 h-3.5"></i>
+                <span>Quadrinho / Mangá</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Título -->
+          <div>
+            <label for="card-input-title" class="block text-xs font-semibold text-sec mb-1">
+              Título da história <span class="text-mut font-normal">(opcional)</span>
+            </label>
+            <input type="text" id="card-input-title" placeholder="Ex: Crônicas da Chuva Fina" oninput="updateCardCreatorPreview()" class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm">
+          </div>
+
+          <!-- Subtítulo / Nota -->
+          <div>
+            <label for="card-input-subtitle" class="block text-xs font-semibold text-sec mb-1">
+              Sinopse curta ou nota <span class="text-mut font-normal">(opcional)</span>
+            </label>
+            <input type="text" id="card-input-subtitle" placeholder="Uma frase sobre a ideia ou clima da história..." oninput="updateCardCreatorPreview()" class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm">
+          </div>
+
+          <!-- Foto da Capa -->
+          <div class="space-y-2">
+            <label class="block text-xs font-semibold text-sec">
+              Capa personalizada <span class="text-mut font-normal">(foto ou link)</span>
+            </label>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="px-3.5 py-2 rounded-xl subtle-bg border border-theme hover:border-[var(--accent)] text-xs font-semibold text-sec cursor-pointer inline-flex items-center gap-1.5 transition-colors">
+                <i data-lucide="image-plus" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+                <span>Escolher foto</span>
+                <input type="file" accept="image/*" class="hidden" onchange="handleCardCoverFile(event)">
+              </label>
+              <button type="button" id="card-clear-cover-btn" onclick="clearCardCover()" class="hidden px-3 py-2 rounded-xl text-xs font-semibold text-red-500 hover:bg-red-500/10 transition-colors">
+                Remover foto
+              </button>
+            </div>
+            <input type="url" id="card-input-cover-url" placeholder="Ou cole o link (URL) de uma imagem..." oninput="handleCardCoverUrl(this.value)" class="input-field w-full px-3.5 py-2 rounded-xl text-xs">
+          </div>
+
+          <!-- Paleta de Gradientes -->
+          <div>
+            <label class="block text-xs font-semibold text-sec mb-1.5">
+              Cor da capa (quando sem foto)
+            </label>
+            <div id="card-gradient-picker" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Idioma e Ocultar -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label for="card-input-lang" class="block text-xs font-semibold text-sec mb-1">
+                Idioma principal
+              </label>
+              <select id="card-input-lang" onchange="updateCardCreatorPreview()" class="input-field w-full px-3 py-2 rounded-xl text-xs font-medium">
+                <option value="auto">Automático</option>
+                <option value="pt">Português (PT)</option>
+                <option value="en">Inglês (EN)</option>
+              </select>
+            </div>
+
+            <label class="flex items-center gap-2.5 p-2.5 rounded-xl subtle-bg border border-theme cursor-pointer self-end">
+              <input type="checkbox" id="card-input-hidden" onchange="updateCardCreatorPreview()" class="w-4 h-4 rounded accent-[var(--accent)]">
+              <span class="text-xs font-medium text-sec leading-tight">
+                Deixar oculto por enquanto (ideia futura)
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-5 mt-5 border-t border-theme">
+        <button type="button" onclick="closeCardCreator()" class="px-4 py-2.5 rounded-xl subtle-bg text-xs sm:text-sm font-semibold text-sec">
+          Cancelar
+        </button>
+        <button type="button" onclick="saveCardCreator()" class="btn-accent px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="check" class="w-4 h-4"></i>
+          <span id="card-creator-save-label">Salvar Card</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL DE BACKUP & PUBLICAÇÃO (GITHUB / VERCEL + .TXT / .JSON)
+       ============================================================ -->
+  <div id="backup-modal" translate="no" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm p-0 sm:p-4 flex items-end sm:items-center justify-center overflow-y-auto" onclick="if (event.target === this) closeBackupModal()">
+    <div class="surface border-t sm:border rounded-t-3xl sm:rounded-3xl max-w-xl w-full max-h-[92dvh] overflow-y-auto p-5 sm:p-6 shadow-2xl sm:my-auto fade-in space-y-4">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-theme">
+        <div>
+          <h2 id="backup-modal-title" class="font-display font-bold text-lg">
+            Backup &amp; Sincronização (Vercel)
+          </h2>
+          <p class="text-xs text-mut mt-0.5">
+            Leve suas histórias do computador para o celular pelo GitHub/Vercel ou por arquivo.
+          </p>
+        </div>
+        <button type="button" onclick="closeBackupModal()" class="p-2 rounded-xl subtle-bg text-sec" aria-label="Fechar">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Abas Exportar / Importar -->
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-xl subtle-bg border border-theme">
+        <button type="button" id="backup-tab-export" onclick="switchBackupTab('export')" class="py-2 rounded-lg text-xs font-semibold transition-colors">
+          Exportar / Publicar
+        </button>
+        <button type="button" id="backup-tab-import" onclick="switchBackupTab('import')" class="py-2 rounded-lg text-xs font-semibold transition-colors">
+          Importar Backup
+        </button>
+      </div>
+
+      <!-- Painel Exportar -->
+      <div id="backup-panel-export" class="space-y-4">
+        <div id="backup-stats-summary" class="px-3.5 py-2.5 rounded-xl subtle-bg border border-theme text-xs text-sec flex items-center justify-between gap-2">
+          <span>Calculando tamanho...</span>
+        </div>
+
+        <!-- Opção 1: Site pronto para GitHub + Vercel -->
+        <div class="p-4 rounded-2xl border-2 border-[var(--accent)]/40 bg-[var(--accent-soft)]/50 space-y-2.5">
+          <div class="flex items-center gap-2 text-xs font-bold text-[var(--accent)]">
+            <i data-lucide="smartphone" class="w-4 h-4"></i>
+            <span>Jeito mais fácil para ler no celular (GitHub + Vercel)</span>
+          </div>
+          <p class="text-xs text-sec leading-relaxed">
+            Baixe o arquivo <strong>index.html</strong> já com todas as suas histórias e capas dentro dele. Ao subir no GitHub, a Vercel atualiza seu link e tudo aparece pronto no celular automaticamente.
+          </p>
+          <button type="button" onclick="downloadEmbeddedSiteHtml()" class="btn-accent w-full px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 shadow-sm">
+            <i data-lucide="file-code" class="w-4 h-4"></i>
+            <span>Baixar index.html com minhas histórias</span>
+          </button>
+        </div>
+
+        <!-- Opção 2: Arquivo de Backup (.txt ou .json) -->
+        <div class="space-y-2.5 pt-1">
+          <div class="text-xs font-semibold text-sec">
+            Ou salvar apenas o backup das histórias:
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" onclick="downloadBackupFile('txt')" class="px-3.5 py-2.5 rounded-xl surface border border-theme hover:border-[var(--accent)] text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors">
+              <i data-lucide="file-text" class="w-4 h-4 text-[var(--accent)]"></i>
+              <span>Baixar Backup (.txt)</span>
+            </button>
+            <button type="button" onclick="downloadBackupFile('json')" class="px-3.5 py-2.5 rounded-xl surface border border-theme hover:border-[var(--accent)] text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors">
+              <i data-lucide="download" class="w-4 h-4 text-[var(--accent)]"></i>
+              <span>Baixar Backup (.json)</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button type="button" onclick="copyBackupJson()" class="px-3 py-1.5 rounded-xl subtle-bg text-xs font-semibold text-sec hover:text-[var(--accent)] inline-flex items-center gap-1.5 transition-colors">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Copiar texto do backup</span>
+            </button>
+            <button type="button" onclick="toggleBackupPreview()" id="backup-preview-toggle" class="text-xs text-mut hover:text-[var(--accent)] underline">
+              Ver texto manualmente
+            </button>
+          </div>
+
+          <p class="text-[11px] text-mut">
+            Dica: o formato <strong>.txt</strong> evita que apps do celular (como bancos) tentem abrir o arquivo por engano.
+          </p>
+
+          <textarea id="backup-export-text" readonly="" rows="5" class="hidden input-field w-full p-3 rounded-xl text-[11px] font-mono resize-none"></textarea>
+        </div>
+      </div>
+
+      <!-- Painel Importar -->
+      <div id="backup-panel-import" class="hidden space-y-3">
+        <label class="flex flex-col items-center justify-center gap-2 p-5 rounded-2xl border-2 border-dashed border-theme hover:border-[var(--accent)] subtle-bg/50 cursor-pointer transition-colors text-center">
+          <i data-lucide="file-up" class="w-6 h-6 text-[var(--accent)]"></i>
+          <span class="text-xs sm:text-sm font-semibold">Selecionar arquivo de backup (.txt ou .json)</span>
+          <span class="text-[11px] text-mut">Toque aqui para escolher o arquivo salvo no seu aparelho (Downloads, Drive, etc.).</span>
+          <!-- Sem atributo accept restritivo para garantir seleção em qualquer Android/iOS -->
+          <input type="file" id="backup-import-file" class="hidden" onchange="handleBackupFileImport(event)">
+        </label>
+
+        <div class="space-y-2">
+          <label for="backup-import-text" class="block text-xs font-semibold text-sec">
+            Ou cole o texto do backup aqui:
+          </label>
+          <textarea id="backup-import-text" rows="4" placeholder="{&quot;app&quot;:&quot;AtelieLiterario&quot;,&quot;stories&quot;:[...]}" class="input-field w-full p-3 rounded-xl text-[11px] font-mono"></textarea>
+          <button type="button" onclick="importBackupFromText()" class="btn-accent w-full py-2.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span>Restaurar Backup Colado</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL DE CONFIRMAÇÃO (SUBSTITUI confirm() NATIVO)
+       ============================================================ -->
+  <div id="confirm-modal" translate="no" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm p-4 flex items-center justify-center" onclick="if (event.target === this) closeConfirmModal()">
+    <div class="surface border rounded-2xl max-w-sm w-full p-5 shadow-2xl fade-in space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-red-500/15 text-red-500 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirm-modal-title" class="font-display font-bold text-base">Confirmar ação</h3>
+          <p id="confirm-modal-message" class="text-xs text-sec mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl subtle-bg text-xs font-semibold text-sec">
+          Cancelar
+        </button>
+        <button type="button" id="confirm-modal-action" onclick="executeConfirmModal()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-colors">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       LIGHTBOX EM TELA CHEIA (ILUSTRAÇÕES E PÁGINAS DE MANGÁ)
+       ============================================================ -->
+  <div id="lightbox-modal" translate="no" class="hidden fixed inset-0 z-50 bg-black/92 backdrop-blur-sm flex flex-col items-center justify-center p-3 sm:p-6" onclick="if (event.target === this) closeLightbox()">
+    <div class="w-full max-w-5xl flex items-center justify-between text-white pb-3">
+      <span id="lightbox-counter" class="text-xs font-medium text-white/75"></span>
+      <button type="button" onclick="closeLightbox()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors" aria-label="Fechar visualização ampliada">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div class="relative flex-1 w-full max-w-5xl flex items-center justify-center min-h-0">
+      <button type="button" id="lightbox-prev" onclick="stepLightbox(-1)" class="hidden absolute left-1 sm:left-3 z-10 p-2.5 rounded-full bg-black/60 hover:bg-black/80 text-white transition-colors" aria-label="Anterior">
+        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+      </button>
+
+      <img id="lightbox-img" src="" alt="Visualização ampliada" class="max-w-full max-h-[80dvh] object-contain rounded-xl shadow-2xl">
+
+      <button type="button" id="lightbox-next" onclick="stepLightbox(1)" class="hidden absolute right-1 sm:right-3 z-10 p-2.5 rounded-full bg-black/60 hover:bg-black/80 text-white transition-colors" aria-label="Próxima">
+        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <p id="lightbox-caption" class="hidden text-center text-xs sm:text-sm text-white/85 mt-3 max-w-2xl"></p>
+  </div>
+
+  <!-- ============================================================
+       CONTAINER DE NOTIFICAÇÕES (TOASTS)
+       ============================================================ -->
+  <div id="toast-container" translate="no" class="fixed bottom-20 sm:bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- Dados embutidos automaticamente ao exportar index.html pronto para GitHub/Vercel -->
+  <script id="embedded-stories-data" type="application/json">{"app":"AtelieLiterario","version":2,"exportedAt":1798226591838,"stories":[]}</script>
+
+  <script>
+    /* ============================================================
+       PALETAS LITERÁRIAS PARA CAPAS SEM FOTO
+       ============================================================ */
+    const COVER_GRADIENTS = [
+      { name: 'Terracota', css: 'linear-gradient(135deg, #6b2d1b 0%, #b5653b 55%, #d99b66 100%)' },
+      { name: 'Meia-Noite', css: 'linear-gradient(135deg, #161e31 0%, #2b3f63 55%, #4f6b91 100%)' },
+      { name: 'Floresta', css: 'linear-gradient(135deg, #183028 0%, #2d5a47 55%, #5c8a71 100%)' },
+      { name: 'Vinho', css: 'linear-gradient(135deg, #3b1322 0%, #732642 55%, #a84a68 100%)' },
+      { name: 'Crepúsculo', css: 'linear-gradient(135deg, #271b3d 0%, #523b78 55%, #8c6ba8 100%)' },
+      { name: 'Ouro Velho', css: 'linear-gradient(135deg, #423318 0%, #7d622b 55%, #b89851 100%)' },
+      { name: 'Ardósia', css: 'linear-gradient(135deg, #1e2328 0%, #3d4650 55%, #697685 100%)' },
+      { name: 'Cerejeira', css: 'linear-gradient(135deg, #54222c 0%, #994657 55%, #d48391 100%)' }
+    ];
+
+    /* ============================================================
+       ESTADO GLOBAL DA APLICAÇÃO
+       ============================================================ */
+    const state = {
+      stories: [],
+      view: 'library', // 'library' | 'story' | 'publish' | 'reader'
+      activeStoryId: null,
+      activeChapterId: null,
+      searchQuery: '',
+      libraryFilter: 'active', // 'active' | 'hidden' | 'all'
+      formatFilter: 'all', // 'all' | 'text' | 'comic'
+      theme: 'light',
+      fontSize: 18,
+      comicReadingMode: 'vertical', // 'vertical' | 'ltr' | 'rtl'
+      comicWidthMode: 'full', // 'full' | 'fit'
+      comicPageIndex: 0,
+      touchStartX: 0,
+      touchStartY: 0,
+
+      // Estado do formulário de publicação / edição de capítulo
+      publishDraft: {
+        editingStoryId: null,
+        editingChapterId: null,
+        format: 'text', // 'text' | 'comic'
+        storyTitle: '',
+        chapterTitle: '',
+        content: '',
+        authorNote: '',
+        cover: '',
+        images: [], // [{ id, markerNum, src, caption, position: 'start'|'inline'|'end' }]
+        pages: [],  // [{ id, src }]
+        showInlineUrlBox: false,
+        showComicUrlBox: false
+      },
+
+      // Estado do criador interativo de cards
+      cardCreator: {
+        editingStoryId: null,
+        format: 'text',
+        cover: '',
+        gradientIndex: 0
+      },
+
+      // Estado do lightbox
+      lightbox: {
+        items: [], // [{ src, caption }]
+        index: 0
+      },
+
+      // Itens visíveis no lightbox do capítulo atual
+      currentReaderLightboxItems: [],
+      // Alvo para troca rápida de capa no card
+      quickCoverStoryId: null,
+      // Menu de ações aberto em um card no mobile
+      openCardMenuId: null,
+      // Callback do modal de confirmação
+      confirmCallback: null,
+      // Texto compactado do backup atual em memória
+      backupJsonString: '',
+      // Template HTML limpo capturado antes da renderização inicial
+      cleanHtmlTemplate: ''
+    };
+
+    /* ============================================================
+       HISTÓRIA DE EXEMPLO EM INGLÊS (COM CAPA SVG DE OUTONO)
+       ============================================================ */
+    function buildAutumnTrainSvgCover() {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2b2135"/>
+              <stop offset="48%" stop-color="#8b4738"/>
+              <stop offset="100%" stop-color="#df9a57"/>
+            </linearGradient>
+            <radialGradient id="sun" cx="68%" cy="42%" r="28%">
+              <stop offset="0%" stop-color="#fff4d2" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#df9a57" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="600" height="800" fill="url(#sky)"/>
+          <circle cx="408" cy="336" r="165" fill="url(#sun)"/>
+          <path d="M0 470 Q150 400 320 455 T600 430 L600 800 L0 800 Z" fill="#4f2924" opacity="0.72"/>
+          <path d="M0 540 Q180 485 370 535 T600 505 L600 800 L0 800 Z" fill="#2c1718"/>
+          <rect x="45" y="510" width="510" height="58" rx="10" fill="#1b1114"/>
+          <rect x="75" y="524" width="52" height="24" rx="4" fill="#ffd98e"/>
+          <rect x="145" y="524" width="52" height="24" rx="4" fill="#ffd98e"/>
+          <rect x="215" y="524" width="52" height="24" rx="4" fill="#f5b864"/>
+          <rect x="285" y="524" width="52" height="24" rx="4" fill="#ffd98e"/>
+          <rect x="355" y="524" width="52" height="24" rx="4" fill="#ffd98e"/>
+          <rect x="425" y="524" width="52" height="24" rx="4" fill="#f5b864"/>
+          <g fill="#f0a25a" opacity="0.78">
+            <ellipse cx="120" cy="210" rx="11" ry="5" transform="rotate(-28 120 210)"/>
+            <ellipse cx="240" cy="165" rx="9" ry="4" transform="rotate(22 240 165)"/>
+            <ellipse cx="470" cy="240" rx="12" ry="5" transform="rotate(-18 470 240)"/>
+            <ellipse cx="320" cy="285" rx="8" ry="4" transform="rotate(35 320 285)"/>
+            <ellipse cx="165" cy="340" rx="10" ry="4.5" transform="rotate(-40 165 340)"/>
+          </g>
+        </svg>
+      `.trim();
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function createEnglishExampleStory() {
+      const now = Date.now();
+      return {
+        id: 'story-example-autumn-train',
+        title: 'Letters from an Autumn Train',
+        subtitle: 'A short English story example to test browser translation.',
+        format: 'text',
+        language: 'en',
+        cover: buildAutumnTrainSvgCover(),
+        gradientIndex: 0,
+        hidden: false,
+        createdAt: now - 86400000,
+        updatedAt: now,
+        chapters: [
+          {
+            id: 'chap-example-1',
+            title: 'Chapter 1 — The Window Seat',
+            format: 'text',
+            content:
+              'Rain traced thin silver lines across the carriage glass as the evening train pulled away from the platform. Inside car four, the lamps glowed a soft amber, turning every reflection into a watercolor of red coats and folded newspapers.\n\nClara balanced a small cream notebook on her knees and uncapped her fountain pen. She had promised herself she would write at least one letter before the next valley came into view, even if she had no intention of mailing it.\n\n"Dear friend," she began, watching the birch trees blur into warm gold outside. "If you ever take the six-fifteen north in October, sit on the left side. That is where the river remembers the sunset longest."',
+            authorNote: '',
+            images: [],
+            pages: [],
+            read: false,
+            createdAt: now - 7200000,
+            updatedAt: now - 7200000
+          },
+          {
+            id: 'chap-example-2',
+            title: 'Chapter 2 — Tea at the Second Station',
+            format: 'text',
+            content:
+              'At the second stop, the doors sighed open and let in the crisp scent of damp cedar and roasted chestnuts. An elderly conductor stepped onto the platform, checked his pocket watch twice, and nodded toward the little kiosk under the awning.\n\nA minute later, the train moved on with a gentle metallic rhythm. Clara wrapped both hands around a paper cup of spiced tea and opened her notebook again.\n\nSome journeys, she realized, were never meant to hurry you toward an arrival. They existed only to give quiet thoughts enough room to stretch out beside the tracks.',
+            authorNote: '',
+            images: [],
+            pages: [],
+            read: false,
+            createdAt: now - 3600000,
+            updatedAt: now - 3600000
+          }
+        ]
+      };
+    }
+
+    /* ============================================================
+       UTILITÁRIOS GERAIS, DETECÇÃO DE IDIOMA E NORMALIZAÇÃO
+       ============================================================ */
+    function generateId(prefix = 'id') {
+      return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function countWords(text) {
+      const cleaned = String(text || '')
+        .replace(/\[imagem:\d+\]/gi, ' ')
+        .trim();
+      if (!cleaned) return 0;
+      return cleaned.split(/\s+/).filter(Boolean).length;
+    }
+
+    function detectTextLanguage(text) {
+      const sample = ` ${String(text || '').toLowerCase()} `;
+      if (sample.trim().length < 20) return 'pt';
+      const enMarkers = [' the ', ' and ', ' that ', ' with ', ' was ', ' were ', ' from ', ' this ', ' would ', ' into ', ' their ', ' chapter '];
+      const ptMarkers = [' que ', ' não ', ' uma ', ' com ', ' para ', ' como ', ' mais ', ' pelo ', ' pela ', ' capítulo ', ' estava ', ' você '];
+      let enScore = 0;
+      let ptScore = 0;
+      enMarkers.forEach((m) => { if (sample.includes(m)) enScore++; });
+      ptMarkers.forEach((m) => { if (sample.includes(m)) ptScore++; });
+      return enScore >= 3 && enScore > ptScore ? 'en' : 'pt';
+    }
+
+    function getStoryLanguage(story) {
+      if (!story) return 'pt';
+      if (story.language === 'en' || story.language === 'pt') return story.language;
+      const combined = [
+        story.title || '',
+        story.subtitle || '',
+        ...(story.chapters || []).slice(0, 2).map((c) => `${c.title || ''} ${c.content || ''}`)
+      ].join(' ');
+      return detectTextLanguage(combined);
+    }
+
+    function getStoryFormat(story) {
+      if (!story) return 'text';
+      if (story.format === 'comic') return 'comic';
+      if ((story.chapters || []).some((c) => c.format === 'comic' || (c.pages && c.pages.length > 0))) {
+        return 'comic';
+      }
+      return 'text';
+    }
+
+    function normalizeChapter(ch, idx = 0, fallbackFormat = 'text') {
+      const pages = Array.isArray(ch?.pages)
+        ? ch.pages
+            .filter((p) => p && (typeof p === 'string' || p.src))
+            .map((p) => (typeof p === 'string' ? { id: generateId('pg'), src: p } : { id: p.id || generateId('pg'), src: p.src }))
+        : [];
+      const images = Array.isArray(ch?.images)
+        ? ch.images
+            .filter((img) => img && img.src)
+            .map((img, i) => ({
+              id: img.id || generateId('img'),
+              markerNum: Number(img.markerNum) || i + 1,
+              src: img.src,
+              caption: img.caption || '',
+              position: ['start', 'inline', 'end'].includes(img.position) ? img.position : 'inline'
+            }))
+        : [];
+      const detectedFormat = ch?.format === 'comic' || pages.length > 0 ? 'comic' : fallbackFormat;
+
+      return {
+        id: ch?.id || generateId('chap'),
+        title: typeof ch?.title === 'string' ? ch.title : `Capítulo ${idx + 1}`,
+        format: detectedFormat,
+        content: typeof ch?.content === 'string' ? ch.content : '',
+        authorNote: typeof ch?.authorNote === 'string' ? ch.authorNote : '',
+        images,
+        pages,
+        read: Boolean(ch?.read),
+        createdAt: Number(ch?.createdAt) || Date.now(),
+        updatedAt: Number(ch?.updatedAt) || Date.now()
+      };
+    }
+
+    function normalizeStory(s, idx = 0) {
+      const fmt = s?.format === 'comic' ? 'comic' : 'text';
+      const chapters = Array.isArray(s?.chapters)
+        ? s.chapters.map((c, i) => normalizeChapter(c, i, fmt))
+        : [];
+      const finalFmt = fmt === 'comic' || chapters.some((c) => c.format === 'comic') ? 'comic' : 'text';
+
+      return {
+        id: s?.id || generateId('story'),
+        title: typeof s?.title === 'string' ? s.title : '',
+        subtitle: typeof s?.subtitle === 'string' ? s.subtitle : '',
+        format: finalFmt,
+        language: ['auto', 'pt', 'en'].includes(s?.language) ? s.language : 'auto',
+        cover: typeof s?.cover === 'string' ? s.cover : '',
+        gradientIndex: Number.isInteger(s?.gradientIndex)
+          ? Math.abs(s.gradientIndex) % COVER_GRADIENTS.length
+          : idx % COVER_GRADIENTS.length,
+        hidden: Boolean(s?.hidden),
+        createdAt: Number(s?.createdAt) || Date.now(),
+        updatedAt: Number(s?.updatedAt) || Date.now(),
+        chapters
+      };
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function updateDocumentLanguage() {
+      if (state.view === 'reader' || state.view === 'story') {
+        const story = state.stories.find((s) => s.id === state.activeStoryId);
+        const lang = getStoryLanguage(story);
+        document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR';
+      } else {
+        document.documentElement.lang = 'pt-BR';
+      }
+    }
+
+    /* ============================================================
+       NOTIFICAÇÕES (TOASTS) E MODAL DE CONFIRMAÇÃO
+       ============================================================ */
+    function showToast(message, type = 'info', action = null) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const iconMap = {
+        success: 'check-circle-2',
+        error: 'alert-circle',
+        info: 'info'
+      };
+      const colorMap = {
+        success: 'text-emerald-500',
+        error: 'text-red-500',
+        info: 'text-[var(--accent)]'
+      };
+
+      const toast = document.createElement('div');
+      toast.className =
+        'pointer-events-auto surface border border-theme rounded-2xl px-4 py-3 shadow-xl flex items-center justify-between gap-3 fade-in';
+
+      const left = document.createElement('div');
+      left.className = 'flex items-center gap-2.5 min-w-0';
+      left.innerHTML = `
+        <i data-lucide="${iconMap[type] || 'info'}" class="w-4 h-4 shrink-0 ${colorMap[type] || ''}"></i>
+        <span class="text-xs sm:text-sm font-medium leading-snug">${escapeHtml(message)}</span>
+      `;
+      toast.appendChild(left);
+
+      if (action && action.label && typeof action.onClick === 'function') {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'shrink-0 px-2.5 py-1 rounded-lg subtle-bg text-xs font-bold text-[var(--accent)] hover:opacity-90';
+        btn.textContent = action.label;
+        btn.onclick = () => {
+          action.onClick();
+          toast.remove();
+        };
+        toast.appendChild(btn);
+      }
+
+      container.appendChild(toast);
+      refreshIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, action ? 5500 : 3500);
+    }
+
+    function showConfirmModal(title, message, confirmLabel, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      if (!modal) return;
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-message').textContent = message;
+      document.getElementById('confirm-modal-action').textContent = confirmLabel || 'Confirmar';
+      state.confirmCallback = onConfirm;
+      modal.classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal')?.classList.add('hidden');
+      state.confirmCallback = null;
+    }
+
+    function executeConfirmModal() {
+      const cb = state.confirmCallback;
+      closeConfirmModal();
+      if (typeof cb === 'function') cb();
+    }
+
+    /* ============================================================
+       COMPRESSÃO E LEITURA DE IMAGENS (CAPAS, ILUSTRAÇÕES E MANGÁS)
+       ============================================================ */
+    function readAndCompressImage(file, maxDimension = 1400, quality = 0.84) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) {
+          reject(new Error('Arquivo não é uma imagem válida.'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Falha ao ler a imagem.'));
+        reader.onload = (e) => {
+          const dataUrl = e.target.result;
+          // Preserva GIFs animados e SVGs sem recomprimir
+          if (file.type === 'image/gif' || file.type === 'image/svg+xml') {
+            resolve(dataUrl);
+            return;
+          }
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width <= maxDimension && height <= maxDimension && file.size < 450 * 1024) {
+              resolve(dataUrl);
+              return;
+            }
+            const scale = Math.min(1, maxDimension / Math.max(width, height));
+            width = Math.round(width * scale);
+            height = Math.round(height * scale);
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            try {
+              const outType = file.type === 'image/png' && file.size < 300 * 1024 ? 'image/png' : 'image/jpeg';
+              resolve(canvas.toDataURL(outType, quality));
+            } catch (err) {
+              resolve(dataUrl);
+            }
+          };
+          img.onerror = () => resolve(dataUrl);
+          img.src = dataUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function naturalSortFiles(files) {
+      return Array.from(files).sort((a, b) =>
+        a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
+      );
+    }
+
+    /* ============================================================
+       CAMADA DE PERSISTÊNCIA (INDEXEDDB + FALLBACK LOCALSTORAGE)
+       ============================================================ */
+    const DB_NAME = 'AtelieLiterarioDB';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'appData';
+    const LS_STORIES_KEY = 'atelie_literario_stories_v2';
+    const LS_SEEDED_KEY = 'atelie_literario_seeded_v2';
+    const LS_PREFS_KEY = 'atelie_literario_prefs_v2';
+    const LS_EMBEDDED_TS_KEY = 'atelie_literario_embedded_ts_v2';
+
+    function openDatabase() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) {
+          reject(new Error('IndexedDB indisponível'));
+          return;
+        }
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (event) => {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function loadStoriesFromStorage() {
+      try {
+        const db = await openDatabase();
+        const data = await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.get('stories');
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        if (Array.isArray(data)) return data;
+      } catch (err) {
+        // Fallback silencioso para localStorage
+      }
+
+      try {
+        const raw = localStorage.getItem(LS_STORIES_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (err) {
+        console.warn('Falha ao ler localStorage:', err);
+      }
+
+      return null;
+    }
+
+    async function saveStoriesToStorage() {
+      try {
+        const db = await openDatabase();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.put(state.stories, 'stories');
+          req.onsuccess = () => resolve();
+          req.onerror = () => reject(req.error);
+        });
+      } catch (err) {
+        // Se IndexedDB falhar, tenta localStorage
+      }
+
+      try {
+        localStorage.setItem(LS_STORIES_KEY, JSON.stringify(state.stories));
+      } catch (err) {
+        // localStorage pode exceder cota quando há muitas imagens — IndexedDB continua guardando tudo
+      }
+    }
+
+    function loadPrefs() {
+      try {
+        const raw = localStorage.getItem(LS_PREFS_KEY);
+        if (!raw) return;
+        const prefs = JSON.parse(raw);
+        if (prefs.theme) state.theme = prefs.theme;
+        if (prefs.fontSize) state.fontSize = prefs.fontSize;
+        if (prefs.comicReadingMode) state.comicReadingMode = prefs.comicReadingMode;
+        if (prefs.comicWidthMode) state.comicWidthMode = prefs.comicWidthMode;
+      } catch (err) {
+        // ignora preferências inválidas
+      }
+    }
+
+    function savePrefs() {
+      try {
+        localStorage.setItem(
+          LS_PREFS_KEY,
+          JSON.stringify({
+            theme: state.theme,
+            fontSize: state.fontSize,
+            comicReadingMode: state.comicReadingMode,
+            comicWidthMode: state.comicWidthMode
+          })
+        );
+      } catch (err) {
+        // ignora erro de cota
+      }
+    }
+
+    /* ============================================================
+       NAVEGAÇÃO E RENDERIZAÇÃO PRINCIPAL
+       ============================================================ */
+    function navigateTo(view, storyId = null, chapterId = null) {
+      state.view = view;
+      if (storyId !== null) state.activeStoryId = storyId;
+      if (chapterId !== null) state.activeChapterId = chapterId;
+      if (view === 'library') {
+        state.activeStoryId = null;
+        state.activeChapterId = null;
+      }
+      state.openCardMenuId = null;
+      state.comicPageIndex = 0;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    function updateMobileNav() {
+      const libBtn = document.getElementById('mobile-nav-library');
+      const pubBtn = document.getElementById('mobile-nav-publish');
+      if (libBtn) {
+        libBtn.className = `flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${
+          state.view === 'library' || state.view === 'story' || state.view === 'reader'
+            ? 'text-[var(--accent)]'
+            : 'text-sec'
+        }`;
+      }
+      if (pubBtn) {
+        pubBtn.className = `flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors ${
+          state.view === 'publish' ? 'text-[var(--accent)]' : 'text-sec'
+        }`;
+      }
+    }
+
+    function render() {
+      const main = document.getElementById('app-main');
+      if (!main) return;
+
+      main.className = 'flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-10';
+      updateDocumentLanguage();
+      updateMobileNav();
+
+      if (state.view === 'story') {
+        renderStoryView(main);
+      } else if (state.view === 'publish') {
+        renderPublishView(main);
+      } else if (state.view === 'reader') {
+        renderReaderView(main);
+      } else {
+        renderLibraryView(main);
+      }
+
+      refreshIcons();
+    }
+
+    /* ============================================================
+       VIEW 1: ESTANTE / BIBLIOTECA EM CARDS
+       ============================================================ */
+    function setLibraryFilter(filter) {
+      state.libraryFilter = filter;
+      render();
+    }
+
+    function setFormatFilter(filter) {
+      state.formatFilter = filter;
+      render();
+    }
+
+    function handleSearchInput(val) {
+      state.searchQuery = val;
+      const gridContainer = document.getElementById('library-grid-wrapper');
+      if (gridContainer) {
+        gridContainer.innerHTML = buildLibraryGridHtml();
+        refreshIcons();
+      } else {
+        render();
+      }
+    }
+
+    function getFilteredStories() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return state.stories.filter((story) => {
+        if (state.libraryFilter === 'active' && story.hidden) return false;
+        if (state.libraryFilter === 'hidden' && !story.hidden) return false;
+
+        const fmt = getStoryFormat(story);
+        if (state.formatFilter === 'text' && fmt !== 'text') return false;
+        if (state.formatFilter === 'comic' && fmt !== 'comic') return false;
+
+        if (q) {
+          const hay = `${story.title || ''} ${story.subtitle || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function buildStoryCardHtml(story) {
+      const title = story.title?.trim() || 'História sem título';
+      const chapters = story.chapters || [];
+      const totalChapters = chapters.length;
+      const readChapters = chapters.filter((c) => c.read).length;
+      const progressPct = totalChapters > 0 ? Math.round((readChapters / totalChapters) * 100) : 0;
+      const gradient = COVER_GRADIENTS[story.gradientIndex % COVER_GRADIENTS.length] || COVER_GRADIENTS[0];
+      const lang = getStoryLanguage(story);
+      const isComic = getStoryFormat(story) === 'comic';
+      const menuOpen = state.openCardMenuId === story.id;
+
+      return `
+        <div
+          class="story-card group relative rounded-2xl overflow-hidden shadow-md hover:shadow-xl surface border border-theme cursor-pointer flex flex-col"
+          onclick="navigateTo('story', '${story.id}')"
+        >
+          <!-- Capa 3:4 -->
+          <div
+            class="relative aspect-[3/4] w-full overflow-hidden flex flex-col justify-end"
+            style="background: ${gradient.css};"
+          >
+            ${
+              story.cover
+                ? `<img
+                    src="${escapeHtml(story.cover)}"
+                    alt="${escapeHtml(title)}"
+                    loading="lazy"
+                    onerror="this.style.display='none'"
+                    class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />`
+                : ''
+            }
+            <div class="absolute inset-0 bg-gradient-to-t from-black/88 via-black/25 to-black/15"></div>
+
+            <!-- Selos Superiores à Esquerda -->
+            <div translate="no" class="absolute top-2.5 left-2.5 z-10 flex flex-wrap gap-1 max-w-[68%]">
+              ${
+                isComic
+                  ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/90 text-white backdrop-blur-sm shadow-sm">HQ / Mangá</span>`
+                  : ''
+              }
+              ${
+                lang === 'en'
+                  ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/60 text-white backdrop-blur-sm">EN</span>`
+                  : ''
+              }
+              ${
+                story.hidden
+                  ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/70 text-white/90 backdrop-blur-sm inline-flex items-center gap-1">
+                      <i data-lucide="eye-off" class="w-2.5 h-2.5"></i> Oculta
+                    </span>`
+                  : ''
+              }
+            </div>
+
+            <!-- Botões de Ação no Desktop (hover) -->
+            <div
+              translate="no"
+              class="hidden sm:flex absolute top-2.5 right-2.5 z-20 items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity"
+              onclick="event.stopPropagation()"
+            >
+              <button
+                type="button"
+                onclick="openQuickCoverUpload(event, '${story.id}')"
+                title="Trocar foto da capa"
+                class="p-1.5 rounded-lg bg-black/60 hover:bg-black/80 text-white backdrop-blur-sm transition-colors"
+              >
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+              </button>
+              <button
+                type="button"
+                onclick="event.stopPropagation(); openCardCreator('${story.id}')"
+                title="Editar card"
+                class="p-1.5 rounded-lg bg-black/60 hover:bg-black/80 text-white backdrop-blur-sm transition-colors"
+              >
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button
+                type="button"
+                onclick="toggleHideStory(event, '${story.id}')"
+                title="${story.hidden ? 'Reexibir na estante' : 'Ocultar card'}"
+                class="p-1.5 rounded-lg bg-black/60 hover:bg-black/80 text-white backdrop-blur-sm transition-colors"
+              >
+                <i data-lucide="${story.hidden ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i>
+              </button>
+              <button
+                type="button"
+                onclick="confirmDeleteStory(event, '${story.id}')"
+                title="Excluir história"
+                class="p-1.5 rounded-lg bg-black/60 hover:bg-red-600 text-white backdrop-blur-sm transition-colors"
+              >
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <!-- Botão Menu Seguro ⋮ no Mobile -->
+            <div
+              translate="no"
+              class="sm:hidden absolute top-2 right-2 z-20"
+              onclick="event.stopPropagation()"
+            >
+              <button
+                type="button"
+                onclick="toggleCardMenu(event, '${story.id}')"
+                aria-label="Opções do card"
+                class="p-1.5 rounded-full bg-black/55 text-white backdrop-blur-sm"
+              >
+                <i data-lucide="more-vertical" class="w-4 h-4"></i>
+              </button>
+
+              ${
+                menuOpen
+                  ? `<div class="absolute right-0 mt-1.5 w-44 rounded-xl surface border border-theme shadow-2xl py-1.5 z-30 fade-in">
+                      <button
+                        type="button"
+                        onclick="openQuickCoverUpload(event, '${story.id}')"
+                        class="w-full px-3 py-2 text-left text-xs font-medium text-sec hover:subtle-bg flex items-center gap-2"
+                      >
+                        <i data-lucide="camera" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+                        <span>Trocar capa</span>
+                      </button>
+                      <button
+                        type="button"
+                        onclick="event.stopPropagation(); closeCardMenu(); openCardCreator('${story.id}')"
+                        class="w-full px-3 py-2 text-left text-xs font-medium text-sec hover:subtle-bg flex items-center gap-2"
+                      >
+                        <i data-lucide="pencil" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+                        <span>Editar card</span>
+                      </button>
+                      <button
+                        type="button"
+                        onclick="toggleHideStory(event, '${story.id}')"
+                        class="w-full px-3 py-2 text-left text-xs font-medium text-sec hover:subtle-bg flex items-center gap-2"
+                      >
+                        <i data-lucide="${story.hidden ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+                        <span>${story.hidden ? 'Reexibir card' : 'Ocultar card'}</span>
+                      </button>
+                      <div class="my-1 border-t border-theme"></div>
+                      <button
+                        type="button"
+                        onclick="confirmDeleteStory(event, '${story.id}')"
+                        class="w-full px-3 py-2 text-left text-xs font-semibold text-red-500 flex items-center gap-2"
+                      >
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <span>Excluir história</span>
+                      </button>
+                    </div>`
+                  : ''
+              }
+            </div>
+
+            <!-- Título, Contador e Barra de Progresso -->
+            <div class="relative z-10 p-3.5 sm:p-4 text-white space-y-2">
+              <div>
+                <h3 class="font-display font-bold text-sm sm:text-base leading-snug line-clamp-2 drop-shadow-sm">
+                  ${escapeHtml(title)}
+                </h3>
+                ${
+                  story.subtitle
+                    ? `<p class="text-[11px] text-white/75 mt-0.5 line-clamp-1">${escapeHtml(story.subtitle)}</p>`
+                    : ''
+                }
+              </div>
+
+              <div translate="no" class="flex items-center justify-between text-[11px] text-white/85 pt-0.5">
+                <span class="inline-flex items-center gap-1">
+                  <i data-lucide="${isComic ? 'layers' : 'book-open'}" class="w-3 h-3"></i>
+                  ${totalChapters} ${totalChapters === 1 ? 'capítulo' : 'capítulos'}
+                </span>
+                ${
+                  totalChapters > 0 && readChapters > 0
+                    ? `<span class="font-semibold ${readChapters === totalChapters ? 'text-emerald-300' : 'text-amber-200'}">
+                        ${readChapters === totalChapters ? 'Tudo lido' : `${readChapters}/${totalChapters} lidos`}
+                      </span>`
+                    : ''
+                }
+              </div>
+
+              ${
+                totalChapters > 0
+                  ? `<div class="h-1 w-full rounded-full bg-white/25 overflow-hidden">
+                      <div
+                        class="h-full rounded-full transition-all duration-300 ${readChapters === totalChapters ? 'bg-emerald-400' : 'bg-amber-300'}"
+                        style="width: ${progressPct}%"
+                      ></div>
+                    </div>`
+                  : ''
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildLibraryGridHtml() {
+      const filtered = getFilteredStories();
+
+      const newCardTile = `
+        <button
+          type="button"
+          translate="no"
+          onclick="openCardCreator()"
+          class="group rounded-2xl aspect-[3/4] border-2 border-dashed border-theme hover:border-[var(--accent)] surface/60 hover:bg-[var(--accent-soft)]/40 transition-all flex flex-col items-center justify-center p-4 text-center gap-2.5"
+        >
+          <span class="w-12 h-12 rounded-2xl subtle-bg group-hover:scale-105 transition-transform flex items-center justify-center text-[var(--accent)]">
+            <i data-lucide="plus" class="w-6 h-6"></i>
+          </span>
+          <div>
+            <div class="font-display font-bold text-sm sm:text-base">Novo Card</div>
+            <div class="text-[11px] text-mut mt-0.5 leading-snug">
+              Criar capa para texto ou mangá
+            </div>
+          </div>
+        </button>
+      `;
+
+      if (filtered.length === 0) {
+        return `
+          <div class="surface border border-theme rounded-3xl p-8 sm:p-12 text-center space-y-4">
+            <div class="w-14 h-14 rounded-2xl subtle-bg text-[var(--accent)] mx-auto flex items-center justify-center">
+              <i data-lucide="book-dashed" class="w-7 h-7"></i>
+            </div>
+            <div class="max-w-md mx-auto space-y-1.5">
+              <h3 class="font-display font-bold text-lg">Nenhuma história encontrada aqui</h3>
+              <p class="text-xs sm:text-sm text-sec">
+                ${
+                  state.libraryFilter === 'hidden'
+                    ? 'Você não tem cards ocultos no momento.'
+                    : 'Crie um novo card com capa ou publique seu primeiro capítulo agora mesmo.'
+                }
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+              <button
+                type="button"
+                onclick="openCardCreator()"
+                class="px-4 py-2.5 rounded-xl surface border border-theme hover:border-[var(--accent)] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5"
+              >
+                <i data-lucide="plus-square" class="w-4 h-4 text-[var(--accent)]"></i>
+                <span>Novo Card</span>
+              </button>
+              <button
+                type="button"
+                onclick="openPublishForm()"
+                class="btn-accent px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5"
+              >
+                <i data-lucide="feather" class="w-4 h-4"></i>
+                <span>Publicar Capítulo</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6">
+          ${filtered.map(buildStoryCardHtml).join('')}
+          ${newCardTile}
+        </div>
+      `;
+    }
+
+    function renderLibraryView(main) {
+      const activeCount = state.stories.filter((s) => !s.hidden).length;
+      const hiddenCount = state.stories.filter((s) => s.hidden).length;
+      const allCount = state.stories.length;
+
+      main.innerHTML = `
+        <section class="space-y-6 fade-in">
+          <!-- Cabeçalho Editorial -->
+          <div translate="no" class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <h1 class="font-display font-bold text-2xl sm:text-3xl tracking-tight">
+                Minha Estante
+              </h1>
+              <p class="text-xs sm:text-sm text-sec mt-1">
+                Clique em qualquer capa para ler ou gerenciar os capítulos da história.
+              </p>
+            </div>
+
+            <!-- Busca -->
+            <div class="relative w-full md:w-72">
+              <i data-lucide="search" class="w-4 h-4 text-mut absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input
+                type="search"
+                value="${escapeHtml(state.searchQuery)}"
+                oninput="handleSearchInput(this.value)"
+                placeholder="Buscar história..."
+                class="input-field w-full pl-10 pr-4 py-2.5 rounded-xl text-sm"
+              />
+            </div>
+          </div>
+
+          <!-- Abas de Visibilidade + Filtro de Formato -->
+          <div translate="no" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <!-- Ativas / Ocultas / Todas -->
+            <div class="flex items-center gap-1.5 p-1 rounded-xl subtle-bg border border-theme w-fit max-w-full overflow-x-auto no-scrollbar">
+              ${[
+                { id: 'active', label: 'Ativas', count: activeCount },
+                { id: 'hidden', label: 'Ocultas', count: hiddenCount },
+                { id: 'all', label: 'Todas', count: allCount }
+              ]
+                .map(
+                  (tab) => `
+                <button
+                  type="button"
+                  onclick="setLibraryFilter('${tab.id}')"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap inline-flex items-center gap-1.5 transition-colors ${
+                    state.libraryFilter === tab.id
+                      ? 'surface shadow-sm text-[var(--accent)]'
+                      : 'text-sec hover:text-[var(--text-primary)]'
+                  }"
+                >
+                  <span>${tab.label}</span>
+                  <span class="px-1.5 py-0.5 rounded-full text-[10px] subtle-bg text-mut">${tab.count}</span>
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+
+            <!-- Filtro de Formato -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              ${[
+                { id: 'all', label: 'Todos' },
+                { id: 'text', label: 'Textos' },
+                { id: 'comic', label: 'Mangás & HQs' }
+              ]
+                .map(
+                  (f) => `
+                <button
+                  type="button"
+                  onclick="setFormatFilter('${f.id}')"
+                  class="px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition-colors ${
+                    state.formatFilter === f.id
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                      : 'border-theme surface text-sec hover:border-[var(--accent)]/50'
+                  }"
+                >
+                  ${f.label}
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <!-- Grid de Cards -->
+          <div id="library-grid-wrapper">
+            ${buildLibraryGridHtml()}
+          </div>
+        </section>
+      `;
+    }
+
+    /* ============================================================
+       AÇÕES RÁPIDAS NOS CARDS
+       ============================================================ */
+    function toggleCardMenu(event, storyId) {
+      event.stopPropagation();
+      state.openCardMenuId = state.openCardMenuId === storyId ? null : storyId;
+      const gridContainer = document.getElementById('library-grid-wrapper');
+      if (gridContainer) {
+        gridContainer.innerHTML = buildLibraryGridHtml();
+        refreshIcons();
+      }
+    }
+
+    function closeCardMenu() {
+      if (state.openCardMenuId === null) return;
+      state.openCardMenuId = null;
+      const gridContainer = document.getElementById('library-grid-wrapper');
+      if (gridContainer && state.view === 'library') {
+        gridContainer.innerHTML = buildLibraryGridHtml();
+        refreshIcons();
+      }
+    }
+
+    function openQuickCoverUpload(event, storyId) {
+      event.stopPropagation();
+      closeCardMenu();
+      state.quickCoverStoryId = storyId;
+      document.getElementById('quick-cover-input')?.click();
+    }
+
+    async function handleQuickCoverChange(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file || !state.quickCoverStoryId) return;
+
+      const story = state.stories.find((s) => s.id === state.quickCoverStoryId);
+      if (!story) return;
+
+      try {
+        story.cover = await readAndCompressImage(file, 1000, 0.84);
+        story.updatedAt = Date.now();
+        await saveStoriesToStorage();
+        render();
+        showToast('Capa atualizada com sucesso!', 'success');
+      } catch (err) {
+        showToast('Não foi possível carregar essa imagem.', 'error');
+      }
+    }
+
+    async function toggleHideStory(event, storyId) {
+      if (event) event.stopPropagation();
+      closeCardMenu();
+      const story = state.stories.find((s) => s.id === storyId);
+      if (!story) return;
+
+      const wasHidden = story.hidden;
+      story.hidden = !wasHidden;
+      story.updatedAt = Date.now();
+      await saveStoriesToStorage();
+      render();
+
+      showToast(
+        story.hidden ? 'Card ocultado da aba Ativas.' : 'Card reexibido na estante!',
+        'info',
+        {
+          label: 'Desfazer',
+          onClick: async () => {
+            story.hidden = wasHidden;
+            await saveStoriesToStorage();
+            render();
+          }
+        }
+      );
+    }
+
+    function confirmDeleteStory(event, storyId) {
+      if (event) event.stopPropagation();
+      closeCardMenu();
+      const story = state.stories.find((s) => s.id === storyId);
+      if (!story) return;
+
+      const title = story.title?.trim() || 'História sem título';
+      showConfirmModal(
+        'Excluir história?',
+        `Tem certeza que deseja excluir "${title}" e todos os seus capítulos? Essa ação não pode ser desfeita.`,
+        'Excluir',
+        async () => {
+          state.stories = state.stories.filter((s) => s.id !== storyId);
+          await saveStoriesToStorage();
+          if (state.activeStoryId === storyId) {
+            navigateTo('library');
+          } else {
+            render();
+          }
+          showToast('História excluída.', 'info');
+        }
+      );
+    }
+
+    /* ============================================================
+       CRIADOR INTERATIVO DE CARDS (CRIAR / EDITAR)
+       ============================================================ */
+    function openCardCreator(storyId = null) {
+      const modal = document.getElementById('card-creator-modal');
+      if (!modal) return;
+
+      const existing = storyId ? state.stories.find((s) => s.id === storyId) : null;
+      state.cardCreator.editingStoryId = existing ? existing.id : null;
+      state.cardCreator.format = existing ? getStoryFormat(existing) : 'text';
+      state.cardCreator.cover = existing ? existing.cover || '' : '';
+      state.cardCreator.gradientIndex = existing
+        ? existing.gradientIndex
+        : state.stories.length % COVER_GRADIENTS.length;
+
+      document.getElementById('card-creator-heading').textContent = existing ? 'Editar Card' : 'Criar Novo Card';
+      document.getElementById('card-creator-save-label').textContent = existing ? 'Salvar Alterações' : 'Criar Card';
+      document.getElementById('card-input-title').value = existing?.title || '';
+      document.getElementById('card-input-subtitle').value = existing?.subtitle || '';
+      document.getElementById('card-input-cover-url').value =
+        existing?.cover && !existing.cover.startsWith('data:') ? existing.cover : '';
+      document.getElementById('card-input-lang').value = existing?.language || 'auto';
+      document.getElementById('card-input-hidden').checked = Boolean(existing?.hidden);
+
+      renderCardGradientPicker();
+      setCardCreatorFormat(state.cardCreator.format);
+      updateCardCreatorPreview();
+
+      modal.classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeCardCreator() {
+      document.getElementById('card-creator-modal')?.classList.add('hidden');
+    }
+
+    function setCardCreatorFormat(fmt) {
+      state.cardCreator.format = fmt === 'comic' ? 'comic' : 'text';
+      const activeCls = 'py-2 rounded-lg text-xs font-semibold surface shadow-sm text-[var(--accent)] inline-flex items-center justify-center gap-1.5 transition-colors';
+      const inactiveCls = 'py-2 rounded-lg text-xs font-semibold text-sec inline-flex items-center justify-center gap-1.5 transition-colors';
+      document.getElementById('card-fmt-text').className = state.cardCreator.format === 'text' ? activeCls : inactiveCls;
+      document.getElementById('card-fmt-comic').className = state.cardCreator.format === 'comic' ? activeCls : inactiveCls;
+      updateCardCreatorPreview();
+    }
+
+    function renderCardGradientPicker() {
+      const container = document.getElementById('card-gradient-picker');
+      if (!container) return;
+      container.innerHTML = COVER_GRADIENTS.map(
+        (g, idx) => `
+          <button
+            type="button"
+            onclick="selectCardGradient(${idx})"
+            title="${g.name}"
+            class="w-8 h-8 rounded-full transition-transform ${
+              state.cardCreator.gradientIndex === idx
+                ? 'ring-2 ring-offset-2 ring-[var(--accent)] scale-110'
+                : 'opacity-85 hover:opacity-100 hover:scale-105'
+            }"
+            style="background: ${g.css};"
+          ></button>
+        `
+      ).join('');
+    }
+
+    function selectCardGradient(idx) {
+      state.cardCreator.gradientIndex = idx;
+      renderCardGradientPicker();
+      updateCardCreatorPreview();
+    }
+
+    async function handleCardCoverFile(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+      try {
+        state.cardCreator.cover = await readAndCompressImage(file, 1000, 0.84);
+        document.getElementById('card-input-cover-url').value = '';
+        updateCardCreatorPreview();
+      } catch (err) {
+        showToast('Não foi possível carregar essa imagem.', 'error');
+      }
+    }
+
+    async function handleCardCoverDrop(event) {
+      event.preventDefault();
+      event.currentTarget.classList.remove('dropzone-active');
+      const file = event.dataTransfer?.files?.[0];
+      if (!file) return;
+      try {
+        state.cardCreator.cover = await readAndCompressImage(file, 1000, 0.84);
+        document.getElementById('card-input-cover-url').value = '';
+        updateCardCreatorPreview();
+        showToast('Foto aplicada na capa!', 'success');
+      } catch (err) {
+        showToast('Solte um arquivo de imagem válido.', 'error');
+      }
+    }
+
+    function handleCardCoverUrl(val) {
+      const trimmed = val.trim();
+      state.cardCreator.cover = trimmed;
+      updateCardCreatorPreview();
+    }
+
+    function clearCardCover() {
+      state.cardCreator.cover = '';
+      document.getElementById('card-input-cover-url').value = '';
+      updateCardCreatorPreview();
+    }
+
+    function updateCardCreatorPreview() {
+      const title = document.getElementById('card-input-title')?.value.trim() || 'Título da História';
+      const subtitle = document.getElementById('card-input-subtitle')?.value.trim() || '';
+      const lang = document.getElementById('card-input-lang')?.value || 'auto';
+      const isHidden = Boolean(document.getElementById('card-input-hidden')?.checked);
+      const gradient = COVER_GRADIENTS[state.cardCreator.gradientIndex] || COVER_GRADIENTS[0];
+
+      document.getElementById('card-preview-bg').style.background = gradient.css;
+      const imgEl = document.getElementById('card-preview-img');
+      const clearBtn = document.getElementById('card-clear-cover-btn');
+      if (state.cardCreator.cover) {
+        imgEl.src = state.cardCreator.cover;
+        imgEl.classList.remove('hidden');
+        clearBtn.classList.remove('hidden');
+      } else {
+        imgEl.src = '';
+        imgEl.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+      }
+
+      document.getElementById('card-preview-title').textContent = title;
+      const subEl = document.getElementById('card-preview-subtitle');
+      subEl.textContent = subtitle;
+      subEl.classList.toggle('hidden', !subtitle);
+
+      document.getElementById('card-preview-format-badge').classList.toggle('hidden', state.cardCreator.format !== 'comic');
+      document.getElementById('card-preview-lang-badge').classList.toggle('hidden', lang !== 'en');
+      document.getElementById('card-preview-hidden-badge').classList.toggle('hidden', !isHidden);
+    }
+
+    async function saveCardCreator() {
+      const title = document.getElementById('card-input-title').value.trim();
+      const subtitle = document.getElementById('card-input-subtitle').value.trim();
+      const language = document.getElementById('card-input-lang').value || 'auto';
+      const hidden = Boolean(document.getElementById('card-input-hidden').checked);
+      const now = Date.now();
+
+      if (state.cardCreator.editingStoryId) {
+        const story = state.stories.find((s) => s.id === state.cardCreator.editingStoryId);
+        if (story) {
+          story.title = title;
+          story.subtitle = subtitle;
+          story.format = state.cardCreator.format;
+          story.language = language;
+          story.hidden = hidden;
+          story.cover = state.cardCreator.cover;
+          story.gradientIndex = state.cardCreator.gradientIndex;
+          story.updatedAt = now;
+        }
+        await saveStoriesToStorage();
+        closeCardCreator();
+        render();
+        showToast('Card atualizado!', 'success');
+      } else {
+        const newStory = {
+          id: generateId('story'),
+          title,
+          subtitle,
+          format: state.cardCreator.format,
+          language,
+          cover: state.cardCreator.cover,
+          gradientIndex: state.cardCreator.gradientIndex,
+          hidden,
+          createdAt: now,
+          updatedAt: now,
+          chapters: []
+        };
+        state.stories.unshift(newStory);
+        await saveStoriesToStorage();
+        closeCardCreator();
+        if (hidden && state.libraryFilter === 'active') {
+          showToast('Card criado na aba Ocultas!', 'success', {
+            label: 'Ver ocultas',
+            onClick: () => setLibraryFilter('hidden')
+          });
+        } else {
+          showToast('Novo card criado na estante!', 'success');
+        }
+        render();
+      }
+    }
+
+    /* ============================================================
+       VIEW 2: PÁGINA DA HISTÓRIA (LISTA DE CAPÍTULOS + PROGRESSO)
+       ============================================================ */
+    function renderStoryView(main) {
+      const story = state.stories.find((s) => s.id === state.activeStoryId);
+      if (!story) {
+        navigateTo('library');
+        return;
+      }
+
+      const title = story.title?.trim() || 'História sem título';
+      const gradient = COVER_GRADIENTS[story.gradientIndex % COVER_GRADIENTS.length] || COVER_GRADIENTS[0];
+      const chapters = story.chapters || [];
+      const readCount = chapters.filter((c) => c.read).length;
+      const progressPct = chapters.length > 0 ? Math.round((readCount / chapters.length) * 100) : 0;
+      const nextUnread = chapters.find((c) => !c.read) || chapters[0] || null;
+      const isComic = getStoryFormat(story) === 'comic';
+      const lang = getStoryLanguage(story);
+
+      main.innerHTML = `
+        <section class="space-y-6 sm:space-y-8 fade-in max-w-4xl mx-auto">
+          <!-- Voltar -->
+          <div translate="no" class="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onclick="navigateTo('library')"
+              class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-sec hover:text-[var(--accent)] transition-colors"
+            >
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>Voltar à Estante</span>
+            </button>
+
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                onclick="toggleHideStory(event, '${story.id}')"
+                class="px-3 py-1.5 rounded-xl surface border border-theme hover:border-[var(--accent)] text-xs font-semibold text-sec inline-flex items-center gap-1.5"
+              >
+                <i data-lucide="${story.hidden ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+                <span class="hidden sm:inline">${story.hidden ? 'Reexibir' : 'Ocultar'}</span>
+              </button>
+              <button
+                type="button"
+                onclick="openCardCreator('${story.id}')"
+                class="px-3 py-1.5 rounded-xl surface border border-theme hover:border-[var(--accent)] text-xs font-semibold text-sec inline-flex items-center gap-1.5"
+              >
+                <i data-lucide="pencil" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+                <span class="hidden sm:inline">Editar Card</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Cabeçalho da História -->
+          <div class="surface border border-theme rounded-3xl p-5 sm:p-7 flex flex-col sm:flex-row gap-5 sm:gap-7 shadow-sm">
+            <!-- Capa -->
+            <div
+              class="w-36 sm:w-44 aspect-[3/4] rounded-2xl overflow-hidden shadow-md shrink-0 mx-auto sm:mx-0 relative"
+              style="background: ${gradient.css};"
+            >
+              ${
+                story.cover
+                  ? `<img src="${escapeHtml(story.cover)}" alt="${escapeHtml(title)}" class="w-full h-full object-cover" onerror="this.style.display='none'" />`
+                  : ''
+              }
+              <button
+                type="button"
+                translate="no"
+                onclick="openQuickCoverUpload(event, '${story.id}')"
+                title="Alterar capa"
+                class="absolute bottom-2 right-2 p-2 rounded-xl bg-black/65 hover:bg-black/85 text-white backdrop-blur-sm transition-colors"
+              >
+                <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <!-- Detalhes e Progresso -->
+            <div class="flex-1 flex flex-col justify-between gap-4 text-center sm:text-left">
+              <div class="space-y-2">
+                <div translate="no" class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
+                  ${
+                    isComic
+                      ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">HQ / Mangá</span>`
+                      : `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold subtle-bg text-sec">História em Texto</span>`
+                  }
+                  ${
+                    lang === 'en'
+                      ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold subtle-bg text-sec">English (EN)</span>`
+                      : ''
+                  }
+                  ${
+                    story.hidden
+                      ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold subtle-bg text-mut">Oculta</span>`
+                      : ''
+                  }
+                </div>
+
+                <h1 class="font-display font-bold text-2xl sm:text-3xl leading-tight">
+                  ${escapeHtml(title)}
+                </h1>
+                ${
+                  story.subtitle
+                    ? `<p class="text-sm text-sec leading-relaxed">${escapeHtml(story.subtitle)}</p>`
+                    : ''
+                }
+              </div>
+
+              <!-- Barra de Progresso de Leitura -->
+              ${
+                chapters.length > 0
+                  ? `<div translate="no" class="space-y-1.5">
+                      <div class="flex items-center justify-between text-xs text-sec">
+                        <span>Progresso de leitura</span>
+                        <span class="font-semibold">${readCount} de ${chapters.length} ${chapters.length === 1 ? 'capítulo lido' : 'capítulos lidos'} (${progressPct}%)</span>
+                      </div>
+                      <div class="h-2 w-full rounded-full subtle-bg overflow-hidden">
+                        <div
+                          class="h-full rounded-full transition-all duration-300 ${readCount === chapters.length ? 'bg-emerald-500' : 'bg-[var(--accent)]'}"
+                          style="width: ${progressPct}%"
+                        ></div>
+                      </div>
+                    </div>`
+                  : ''
+              }
+
+              <!-- Botões Principais -->
+              <div translate="no" class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pt-1">
+                ${
+                  nextUnread
+                    ? `<button
+                        type="button"
+                        onclick="openChapter('${story.id}', '${nextUnread.id}')"
+                        class="btn-accent px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold shadow-sm inline-flex items-center gap-2"
+                      >
+                        <i data-lucide="play" class="w-4 h-4"></i>
+                        <span>${readCount > 0 && readCount < chapters.length ? 'Continuar leitura' : 'Começar a ler'}</span>
+                      </button>`
+                    : ''
+                }
+                <button
+                  type="button"
+                  onclick="openPublishForm('${story.id}')"
+                  class="px-4 py-2.5 rounded-xl surface border border-theme hover:border-[var(--accent)] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition-colors"
+                >
+                  <i data-lucide="plus" class="w-4 h-4 text-[var(--accent)]"></i>
+                  <span>Adicionar Capítulo</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lista de Capítulos -->
+          <div class="space-y-3">
+            <div translate="no" class="flex items-center justify-between">
+              <h2 class="font-display font-bold text-lg sm:text-xl">
+                Capítulos (${chapters.length})
+              </h2>
+            </div>
+
+            ${
+              chapters.length === 0
+                ? `<div translate="no" class="surface border border-dashed border-theme rounded-2xl p-8 text-center space-y-3">
+                    <p class="text-sm text-sec">Esta história ainda não tem capítulos publicados.</p>
+                    <button
+                      type="button"
+                      onclick="openPublishForm('${story.id}')"
+                      class="btn-accent px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5"
+                    >
+                      <i data-lucide="feather" class="w-4 h-4"></i>
+                      <span>Publicar primeiro capítulo</span>
+                    </button>
+                  </div>`
+                : `<div class="space-y-2.5">
+                    ${chapters
+                      .map((chap, idx) => {
+                        const chapTitle = chap.title?.trim() || `Capítulo ${idx + 1}`;
+                        const chapIsComic = chap.format === 'comic' || (chap.pages && chap.pages.length > 0);
+                        const words = countWords(chap.content);
+                        const illusCount = chap.images?.length || 0;
+                        const pagesCount = chap.pages?.length || 0;
+
+                        return `
+                          <div
+                            onclick="openChapter('${story.id}', '${chap.id}')"
+                            class="surface border border-theme hover:border-[var(--accent)] rounded-2xl p-4 flex items-center justify-between gap-3 cursor-pointer transition-all group"
+                          >
+                            <div class="flex items-center gap-3.5 min-w-0">
+                              <!-- Botão Marcar / Desmarcar Lido -->
+                              <button
+                                type="button"
+                                translate="no"
+                                onclick="toggleChapterRead(event, '${story.id}', '${chap.id}')"
+                                title="${chap.read ? 'Marcar como não lido' : 'Marcar como lido'}"
+                                class="w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${
+                                  chap.read
+                                    ? 'bg-emerald-500 border-emerald-500 text-white'
+                                    : 'border-theme subtle-bg text-mut hover:border-[var(--accent)] hover:text-[var(--accent)]'
+                                }"
+                              >
+                                <i data-lucide="check" class="w-4 h-4"></i>
+                              </button>
+
+                              <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                  <h3 class="font-semibold text-sm sm:text-base truncate group-hover:text-[var(--accent)] transition-colors ${
+                                    chap.read ? 'text-sec' : ''
+                                  }">
+                                    ${escapeHtml(chapTitle)}
+                                  </h3>
+                                  ${
+                                    chap.read
+                                      ? `<span translate="no" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Lido</span>`
+                                      : ''
+                                  }
+                                </div>
+
+                                <div translate="no" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-mut mt-0.5">
+                                  ${
+                                    chapIsComic
+                                      ? `<span class="inline-flex items-center gap-1"><i data-lucide="layers" class="w-3 h-3"></i> ${pagesCount} ${pagesCount === 1 ? 'página' : 'páginas'}</span>`
+                                      : `<span class="inline-flex items-center gap-1"><i data-lucide="align-left" class="w-3 h-3"></i> ${words} palavras</span>`
+                                  }
+                                  ${
+                                    !chapIsComic && illusCount > 0
+                                      ? `<span class="inline-flex items-center gap-1 text-[var(--accent)]"><i data-lucide="image" class="w-3 h-3"></i> ${illusCount} ${illusCount === 1 ? 'ilustração' : 'ilustrações'}</span>`
+                                      : ''
+                                  }
+                                </div>
+                              </div>
+                            </div>
+
+                            <!-- Ações do Capítulo -->
+                            <div translate="no" class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+                              <button
+                                type="button"
+                                onclick="openPublishForm('${story.id}', '${chap.id}')"
+                                title="Editar capítulo"
+                                class="p-2 rounded-xl subtle-bg text-sec hover:text-[var(--accent)] transition-colors"
+                              >
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                              </button>
+                              <button
+                                type="button"
+                                onclick="confirmDeleteChapter(event, '${story.id}', '${chap.id}')"
+                                title="Excluir capítulo"
+                                class="p-2 rounded-xl subtle-bg text-sec hover:text-red-500 transition-colors"
+                              >
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                              </button>
+                            </div>
+                          </div>
+                        `;
+                      })
+                      .join('')}
+                  </div>`
+            }
+          </div>
+        </section>
+      `;
+    }
+
+    async function toggleChapterRead(event, storyId, chapterId) {
+      if (event) event.stopPropagation();
+      const story = state.stories.find((s) => s.id === storyId);
+      const chap = story?.chapters.find((c) => c.id === chapterId);
+      if (!chap) return;
+
+      chap.read = !chap.read;
+      await saveStoriesToStorage();
+      render();
+      showToast(chap.read ? 'Capítulo marcado como lido!' : 'Marcado como não lido.', 'info');
+    }
+
+    function confirmDeleteChapter(event, storyId, chapterId) {
+      if (event) event.stopPropagation();
+      const story = state.stories.find((s) => s.id === storyId);
+      const chap = story?.chapters.find((c) => c.id === chapterId);
+      if (!chap) return;
+
+      showConfirmModal(
+        'Excluir capítulo?',
+        `Deseja excluir "${chap.title || 'este capítulo'}"?`,
+        'Excluir',
+        async () => {
+          story.chapters = story.chapters.filter((c) => c.id !== chapterId);
+          story.updatedAt = Date.now();
+          await saveStoriesToStorage();
+          if (state.view === 'reader' && state.activeChapterId === chapterId) {
+            navigateTo('story', storyId);
+          } else {
+            render();
+          }
+          showToast('Capítulo excluído.', 'info');
+        }
+      );
+    }
+
+    function openChapter(storyId, chapterId) {
+      navigateTo('reader', storyId, chapterId);
+    }
+
+    /* ============================================================
+       VIEW 3: FORMULÁRIO DE PUBLICAÇÃO (TEXTO + ILUSTRAÇÕES + MANGÁ)
+       ============================================================ */
+    function openPublishForm(storyId = null, chapterId = null) {
+      const story = storyId ? state.stories.find((s) => s.id === storyId) : null;
+      const chap = story && chapterId ? story.chapters.find((c) => c.id === chapterId) : null;
+
+      const defaultFormat = chap
+        ? chap.format === 'comic' || (chap.pages && chap.pages.length > 0)
+          ? 'comic'
+          : 'text'
+        : story
+        ? getStoryFormat(story)
+        : 'text';
+
+      state.publishDraft = {
+        editingStoryId: story ? story.id : null,
+        editingChapterId: chap ? chap.id : null,
+        format: defaultFormat,
+        storyTitle: story ? story.title : '',
+        chapterTitle: chap ? chap.title : '',
+        content: chap ? chap.content || '' : '',
+        authorNote: chap ? chap.authorNote || '' : '',
+        cover: story ? story.cover || '' : '',
+        images: chap && Array.isArray(chap.images) ? chap.images.map((i) => ({ ...i })) : [],
+        pages: chap && Array.isArray(chap.pages) ? chap.pages.map((p) => ({ ...p })) : [],
+        showInlineUrlBox: false,
+        showComicUrlBox: false
+      };
+
+      navigateTo('publish', story ? story.id : null, chap ? chap.id : null);
+    }
+
+    function syncPublishTextInputs() {
+      const titleEl = document.getElementById('pub-story-title');
+      const chapEl = document.getElementById('pub-chapter-title');
+      const contentEl = document.getElementById('pub-content');
+      const noteEl = document.getElementById('pub-author-note');
+      if (titleEl) state.publishDraft.storyTitle = titleEl.value;
+      if (chapEl) state.publishDraft.chapterTitle = chapEl.value;
+      if (contentEl) state.publishDraft.content = contentEl.value;
+      if (noteEl) state.publishDraft.authorNote = noteEl.value;
+
+      const statsEl = document.getElementById('pub-word-stats');
+      if (statsEl && contentEl) {
+        const w = countWords(contentEl.value);
+        const c = contentEl.value.length;
+        statsEl.textContent = `${w} ${w === 1 ? 'palavra' : 'palavras'} · ${c} caracteres`;
+      }
+    }
+
+    function setPublishFormat(fmt) {
+      syncPublishTextInputs();
+      state.publishDraft.format = fmt === 'comic' ? 'comic' : 'text';
+      render();
+    }
+
+    async function handlePublishCoverFile(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+      syncPublishTextInputs();
+      try {
+        state.publishDraft.cover = await readAndCompressImage(file, 1000, 0.84);
+        render();
+        showToast('Capa carregada!', 'success');
+      } catch (err) {
+        showToast('Não foi possível ler essa imagem.', 'error');
+      }
+    }
+
+    function handlePublishCoverUrl(val) {
+      state.publishDraft.cover = val.trim();
+      const prev = document.getElementById('pub-cover-preview');
+      if (prev) {
+        if (state.publishDraft.cover) {
+          prev.src = state.publishDraft.cover;
+          prev.classList.remove('hidden');
+        } else {
+          prev.classList.add('hidden');
+        }
+      }
+    }
+
+    function clearPublishCover() {
+      syncPublishTextInputs();
+      state.publishDraft.cover = '';
+      render();
+    }
+
+    /* --- Ilustrações dentro do Capítulo de Texto --- */
+    function getNextMarkerNum() {
+      const used = state.publishDraft.images.map((i) => Number(i.markerNum) || 0);
+      return used.length ? Math.max(...used) + 1 : 1;
+    }
+
+    function insertTextAtCursor(textarea, insertion) {
+      if (!textarea) {
+        state.publishDraft.content = `${state.publishDraft.content}\n\n${insertion}\n\n`.trim();
+        return;
+      }
+      const start = textarea.selectionStart ?? textarea.value.length;
+      const end = textarea.selectionEnd ?? textarea.value.length;
+      const before = textarea.value.slice(0, start);
+      const after = textarea.value.slice(end);
+      const prefix = before && !before.endsWith('\n') ? '\n\n' : before ? '\n' : '';
+      const suffix = after && !after.startsWith('\n') ? '\n\n' : '\n';
+      const updated = `${before}${prefix}${insertion}${suffix}${after}`;
+      textarea.value = updated;
+      state.publishDraft.content = updated;
+    }
+
+    function insertMarkerAtCursor(markerNum) {
+      const textarea = document.getElementById('pub-content');
+      insertTextAtCursor(textarea, `[imagem:${markerNum}]`);
+      syncPublishTextInputs();
+      showToast(`Marcador [imagem:${markerNum}] inserido no texto!`, 'info');
+    }
+
+    async function handleInlineImagesUpload(event) {
+      const files = naturalSortFiles(event.target.files || []);
+      event.target.value = '';
+      if (!files.length) return;
+      syncPublishTextInputs();
+
+      const textarea = document.getElementById('pub-content');
+      const markersAdded = [];
+
+      for (const file of files) {
+        try {
+          const src = await readAndCompressImage(file, 1400, 0.85);
+          const markerNum = getNextMarkerNum();
+          state.publishDraft.images.push({
+            id: generateId('img'),
+            markerNum,
+            src,
+            caption: '',
+            position: 'inline'
+          });
+          markersAdded.push(`[imagem:${markerNum}]`);
+        } catch (err) {
+          // pula arquivos inválidos
+        }
+      }
+
+      if (markersAdded.length) {
+        insertTextAtCursor(textarea, markersAdded.join('\n\n'));
+        render();
+        showToast(
+          markersAdded.length === 1
+            ? `Ilustração adicionada como ${markersAdded[0]}!`
+            : `${markersAdded.length} ilustrações inseridas no texto!`,
+          'success'
+        );
+      }
+    }
+
+    function toggleInlineUrlBox() {
+      syncPublishTextInputs();
+      state.publishDraft.showInlineUrlBox = !state.publishDraft.showInlineUrlBox;
+      render();
+    }
+
+    function addInlineImageByUrl() {
+      syncPublishTextInputs();
+      const input = document.getElementById('pub-inline-url-input');
+      const url = input?.value.trim();
+      if (!url) {
+        showToast('Cole o link da imagem primeiro.', 'error');
+        return;
+      }
+      const markerNum = getNextMarkerNum();
+      state.publishDraft.images.push({
+        id: generateId('img'),
+        markerNum,
+        src: url,
+        caption: '',
+        position: 'inline'
+      });
+      insertTextAtCursor(document.getElementById('pub-content'), `[imagem:${markerNum}]`);
+      state.publishDraft.showInlineUrlBox = false;
+      render();
+      showToast(`Ilustração adicionada como [imagem:${markerNum}]!`, 'success');
+    }
+
+    function setInlineImagePosition(imgId, pos) {
+      syncPublishTextInputs();
+      const img = state.publishDraft.images.find((i) => i.id === imgId);
+      if (!img) return;
+      img.position = pos;
+      const markerRegex = new RegExp(`\\n*\\[imagem:${img.markerNum}\\]\\n*`, 'gi');
+      if (pos === 'inline') {
+        if (!markerRegex.test(state.publishDraft.content)) {
+          state.publishDraft.content = `${state.publishDraft.content}\n\n[imagem:${img.markerNum}]`.trim();
+        }
+      } else {
+        // Remove o marcador do corpo do texto para não duplicar
+        state.publishDraft.content = state.publishDraft.content.replace(markerRegex, '\n\n').trim();
+      }
+      render();
+    }
+
+    function updateInlineImageCaption(imgId, val) {
+      const img = state.publishDraft.images.find((i) => i.id === imgId);
+      if (img) img.caption = val;
+    }
+
+    function removeInlineImage(imgId) {
+      syncPublishTextInputs();
+      const img = state.publishDraft.images.find((i) => i.id === imgId);
+      if (!img) return;
+      const markerRegex = new RegExp(`\\n*\\[imagem:${img.markerNum}\\]\\n*`, 'gi');
+      state.publishDraft.content = state.publishDraft.content.replace(markerRegex, '\n\n').trim();
+      state.publishDraft.images = state.publishDraft.images.filter((i) => i.id !== imgId);
+      render();
+    }
+
+    /* --- Páginas de Quadrinho / Mangá --- */
+    async function addComicPageFiles(fileList) {
+      const files = naturalSortFiles(fileList || []);
+      if (!files.length) return;
+      syncPublishTextInputs();
+
+      let added = 0;
+      for (const file of files) {
+        try {
+          const src = await readAndCompressImage(file, 2000, 0.88);
+          state.publishDraft.pages.push({ id: generateId('pg'), src });
+          added++;
+        } catch (err) {
+          // ignora arquivo inválido
+        }
+      }
+
+      if (added > 0) {
+        render();
+        showToast(`${added} ${added === 1 ? 'página adicionada' : 'páginas adicionadas'}!`, 'success');
+      }
+    }
+
+    async function handleComicPagesUpload(event) {
+      await addComicPageFiles(event.target.files);
+      event.target.value = '';
+    }
+
+    async function handleComicPagesDrop(event) {
+      event.preventDefault();
+      event.currentTarget.classList.remove('dropzone-active');
+      await addComicPageFiles(event.dataTransfer?.files);
+    }
+
+    function toggleComicUrlBox() {
+      syncPublishTextInputs();
+      state.publishDraft.showComicUrlBox = !state.publishDraft.showComicUrlBox;
+      render();
+    }
+
+    function addComicPageByUrl() {
+      syncPublishTextInputs();
+      const input = document.getElementById('pub-comic-url-input');
+      const url = input?.value.trim();
+      if (!url) {
+        showToast('Cole o link da página primeiro.', 'error');
+        return;
+      }
+      state.publishDraft.pages.push({ id: generateId('pg'), src: url });
+      state.publishDraft.showComicUrlBox = false;
+      render();
+      showToast('Página adicionada!', 'success');
+    }
+
+    function moveComicPage(idx, dir) {
+      syncPublishTextInputs();
+      const target = idx + dir;
+      if (target < 0 || target >= state.publishDraft.pages.length) return;
+      const arr = state.publishDraft.pages;
+      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      render();
+    }
+
+    function reverseComicPages() {
+      syncPublishTextInputs();
+      state.publishDraft.pages.reverse();
+      render();
+      showToast('Ordem das páginas invertida!', 'info');
+    }
+
+    function removeComicPage(idx) {
+      syncPublishTextInputs();
+      state.publishDraft.pages.splice(idx, 1);
+      render();
+    }
+
+    /* --- Envio do Formulário (sem campos obrigatórios!) --- */
+    async function submitPublishForm(event) {
+      event.preventDefault();
+      syncPublishTextInputs();
+
+      const d = state.publishDraft;
+      const now = Date.now();
+      const cleanedTitle = d.storyTitle.trim();
+      const isComic = d.format === 'comic';
+
+      // Encontra a história destino (por edição direta ou título existente)
+      let targetStory = null;
+      if (d.editingStoryId) {
+        targetStory = state.stories.find((s) => s.id === d.editingStoryId) || null;
+      }
+      if (!targetStory && cleanedTitle) {
+        targetStory =
+          state.stories.find(
+            (s) => (s.title || '').trim().toLowerCase() === cleanedTitle.toLowerCase()
+          ) || null;
+      }
+
+      // Cria nova história se ainda não existir
+      if (!targetStory) {
+        targetStory = {
+          id: generateId('story'),
+          title: cleanedTitle,
+          subtitle: '',
+          format: isComic ? 'comic' : 'text',
+          language: 'auto',
+          cover: d.cover || (isComic && d.pages[0]?.src ? d.pages[0].src : ''),
+          gradientIndex: state.stories.length % COVER_GRADIENTS.length,
+          hidden: false,
+          createdAt: now,
+          updatedAt: now,
+          chapters: []
+        };
+        state.stories.unshift(targetStory);
+      } else {
+        if (cleanedTitle) targetStory.title = cleanedTitle;
+        if (d.cover) {
+          targetStory.cover = d.cover;
+        } else if (!targetStory.cover && isComic && d.pages[0]?.src) {
+          targetStory.cover = d.pages[0].src;
+        }
+        if (isComic) targetStory.format = 'comic';
+        targetStory.updatedAt = now;
+      }
+
+      const chapterTitle =
+        d.chapterTitle.trim() ||
+        (d.editingChapterId ? '' : `Capítulo ${targetStory.chapters.length + 1}`);
+
+      if (d.editingChapterId) {
+        const chap = targetStory.chapters.find((c) => c.id === d.editingChapterId);
+        if (chap) {
+          chap.title = chapterTitle || chap.title;
+          chap.format = isComic ? 'comic' : 'text';
+          chap.content = d.content;
+          chap.authorNote = d.authorNote;
+          chap.images = d.images.map((i) => ({ ...i }));
+          chap.pages = d.pages.map((p) => ({ ...p }));
+          chap.updatedAt = now;
+        }
+        await saveStoriesToStorage();
+        showToast('Capítulo atualizado!', 'success');
+        navigateTo('story', targetStory.id);
+      } else {
+        const newChapter = {
+          id: generateId('chap'),
+          title: chapterTitle,
+          format: isComic ? 'comic' : 'text',
+          content: d.content,
+          authorNote: d.authorNote,
+          images: d.images.map((i) => ({ ...i })),
+          pages: d.pages.map((p) => ({ ...p })),
+          read: false,
+          createdAt: now,
+          updatedAt: now
+        };
+        targetStory.chapters.push(newChapter);
+        await saveStoriesToStorage();
+        showToast('Capítulo publicado com sucesso!', 'success');
+        navigateTo('story', targetStory.id);
+      }
+    }
+
+    function renderPublishView(main) {
+      const d = state.publishDraft;
+      const isEditing = Boolean(d.editingChapterId);
+      const isComic = d.format === 'comic';
+      const existingTitles = Array.from(
+        new Set(state.stories.map((s) => s.title?.trim()).filter(Boolean))
+      );
+
+      main.innerHTML = `
+        <section translate="no" class="max-w-3xl mx-auto space-y-6 fade-in">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h1 class="font-display font-bold text-2xl sm:text-3xl">
+                ${isEditing ? 'Editar Capítulo' : 'Publicar Capítulo'}
+              </h1>
+              <p class="text-xs sm:text-sm text-sec mt-1">
+                Preencha só o que quiser — nenhum campo é obrigatório.
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="${d.editingStoryId ? `navigateTo('story', '${d.editingStoryId}')` : `navigateTo('library')`}"
+              class="px-3.5 py-2 rounded-xl subtle-bg text-xs sm:text-sm font-semibold text-sec"
+            >
+              Cancelar
+            </button>
+          </div>
+
+          <form onsubmit="submitPublishForm(event)" novalidate class="surface border border-theme rounded-3xl p-5 sm:p-7 space-y-5 shadow-sm">
+            <!-- Chave Texto / Quadrinho -->
+            <div>
+              <label class="block text-xs font-semibold text-sec mb-1.5">Tipo de capítulo</label>
+              <div class="grid grid-cols-2 gap-2 p-1 rounded-xl subtle-bg border border-theme">
+                <button
+                  type="button"
+                  onclick="setPublishFormat('text')"
+                  class="py-2.5 rounded-lg text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors ${
+                    !isComic ? 'surface shadow-sm text-[var(--accent)]' : 'text-sec'
+                  }"
+                >
+                  <i data-lucide="book-open" class="w-4 h-4"></i>
+                  <span>Texto / História</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="setPublishFormat('comic')"
+                  class="py-2.5 rounded-lg text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors ${
+                    isComic ? 'surface shadow-sm text-[var(--accent)]' : 'text-sec'
+                  }"
+                >
+                  <i data-lucide="panels-top-left" class="w-4 h-4"></i>
+                  <span>Quadrinho / Mangá</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Título da História + Título do Capítulo -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="pub-story-title" class="block text-xs font-semibold text-sec mb-1">
+                  Título da história
+                </label>
+                <input
+                  type="text"
+                  id="pub-story-title"
+                  list="existing-story-titles"
+                  value="${escapeHtml(d.storyTitle)}"
+                  oninput="syncPublishTextInputs()"
+                  placeholder="Digite um novo ou escolha existente"
+                  class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm"
+                />
+                <datalist id="existing-story-titles">
+                  ${existingTitles.map((t) => `<option value="${escapeHtml(t)}"></option>`).join('')}
+                </datalist>
+              </div>
+
+              <div>
+                <label for="pub-chapter-title" class="block text-xs font-semibold text-sec mb-1">
+                  Capítulo
+                </label>
+                <input
+                  type="text"
+                  id="pub-chapter-title"
+                  value="${escapeHtml(d.chapterTitle)}"
+                  oninput="syncPublishTextInputs()"
+                  placeholder="Ex: Capítulo 1 — O Começo"
+                  class="input-field w-full px-3.5 py-2.5 rounded-xl text-sm"
+                />
+              </div>
+            </div>
+
+            <!-- Capa Opcional -->
+            <div class="p-4 rounded-2xl subtle-bg/60 border border-theme space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-sec">Capa do card (opcional)</span>
+                ${
+                  d.cover
+                    ? `<button type="button" onclick="clearPublishCover()" class="text-xs font-semibold text-red-500">Remover</button>`
+                    : ''
+                }
+              </div>
+              <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                <img
+                  id="pub-cover-preview"
+                  src="${escapeHtml(d.cover)}"
+                  alt="Prévia da capa"
+                  class="${d.cover ? '' : 'hidden'} w-14 h-20 rounded-xl object-cover border border-theme shrink-0"
+                />
+                <div class="flex-1 w-full space-y-2">
+                  <div class="flex flex-wrap gap-2">
+                    <label class="px-3.5 py-2 rounded-xl surface border border-theme hover:border-[var(--accent)] text-xs font-semibold text-sec cursor-pointer inline-flex items-center gap-1.5">
+                      <i data-lucide="image-plus" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+                      <span>Subir foto</span>
+                      <input type="file" accept="image/*" class="hidden" onchange="handlePublishCoverFile(event)" />
+                    </label>
+                  </div>
+                  <input
+                    type="url"
+                    value="${d.cover && !d.cover.startsWith('data:') ? escapeHtml(d.cover) : ''}"
+                    oninput="handlePublishCoverUrl(this.value)"
+                    placeholder="Ou cole o link (URL) da capa..."
+                    class="input-field w-full px-3 py-2 rounded-xl text-xs"
+                  />
+                </div>
+              </div>
+            </div>
+
+            ${
+              !isComic
+                ? `
+              <!-- MODO TEXTO + ILUSTRAÇÕES -->
+              <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <label for="pub-content" class="text-xs font-semibold text-sec">
+                    Texto do capítulo
+                  </label>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <label class="px-3 py-1.5 rounded-xl subtle-bg border border-theme hover:border-[var(--accent)] text-xs font-semibold text-sec cursor-pointer inline-flex items-center gap-1.5 transition-colors">
+                      <i data-lucide="image-plus" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+                      <span>Inserir ilustração no cursor</span>
+                      <input type="file" accept="image/*" multiple class="hidden" onchange="handleInlineImagesUpload(event)" />
+                    </label>
+                    <button
+                      type="button"
+                      onclick="toggleInlineUrlBox()"
+                      class="px-3 py-1.5 rounded-xl subtle-bg border border-theme hover:border-[var(--accent)] text-xs font-semibold text-sec inline-flex items-center gap-1.5 transition-colors"
+                    >
+                      <i data-lucide="link" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+                      <span>Foto por link</span>
+                    </button>
+                  </div>
+                </div>
+
+                ${
+                  d.showInlineUrlBox
+                    ? `<div class="flex gap-2 p-2.5 rounded-xl subtle-bg border border-theme">
+                        <input
+                          type="url"
+                          id="pub-inline-url-input"
+                          placeholder="https://exemplo.com/ilustracao.jpg"
+                          class="input-field flex-1 px-3 py-2 rounded-xl text-xs"
+                        />
+                        <button
+                          type="button"
+                          onclick="addInlineImageByUrl()"
+                          class="btn-accent px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0"
+                        >
+                          Inserir
+                        </button>
+                      </div>`
+                    : ''
+                }
+
+                <textarea
+                  id="pub-content"
+                  rows="12"
+                  oninput="syncPublishTextInputs()"
+                  placeholder="Escreva ou cole o texto do capítulo aqui... Você pode mover marcadores como [imagem:1] para qualquer ponto entre os parágrafos."
+                  class="input-field font-reading w-full p-4 rounded-2xl text-sm sm:text-base leading-relaxed resize-y"
+                >${escapeHtml(d.content)}</textarea>
+
+                <div class="flex items-center justify-between text-[11px] text-mut">
+                  <span>Separe parágrafos com Enter.</span>
+                  <span id="pub-word-stats">${countWords(d.content)} palavras · ${d.content.length} caracteres</span>
+                </div>
+
+                <!-- Galeria de Ilustrações do Capítulo -->
+                ${
+                  d.images.length > 0
+                    ? `<div class="space-y-3 pt-2">
+                        <div class="text-xs font-semibold text-sec">
+                          Ilustrações deste capítulo (${d.images.length})
+                        </div>
+                        <div class="space-y-2.5">
+                          ${d.images
+                            .map(
+                              (img) => `
+                            <div class="p-3 rounded-2xl subtle-bg/70 border border-theme flex flex-col sm:flex-row gap-3 items-start">
+                              <img
+                                src="${escapeHtml(img.src)}"
+                                alt="Ilustração ${img.markerNum}"
+                                class="w-20 h-20 rounded-xl object-cover border border-theme shrink-0"
+                              />
+                              <div class="flex-1 w-full space-y-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                  <span class="px-2 py-0.5 rounded-lg surface border border-theme font-mono text-[11px] font-bold text-[var(--accent)]">
+                                    [imagem:${img.markerNum}]
+                                  </span>
+                                  <div class="flex flex-wrap items-center gap-1">
+                                    ${[
+                                      { id: 'start', label: 'No início' },
+                                      { id: 'inline', label: 'No texto' },
+                                      { id: 'end', label: 'No final' }
+                                    ]
+                                      .map(
+                                        (pos) => `
+                                      <button
+                                        type="button"
+                                        onclick="setInlineImagePosition('${img.id}', '${pos.id}')"
+                                        class="px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors ${
+                                          img.position === pos.id
+                                            ? 'bg-[var(--accent)] text-white'
+                                            : 'surface border border-theme text-sec'
+                                        }"
+                                      >
+                                        ${pos.label}
+                                      </button>
+                                    `
+                                      )
+                                      .join('')}
+                                    ${
+                                      img.position === 'inline'
+                                        ? `<button
+                                            type="button"
+                                            onclick="insertMarkerAtCursor(${img.markerNum})"
+                                            title="Inserir marcador no cursor"
+                                            class="px-2 py-1 rounded-lg surface border border-theme text-[11px] font-semibold text-[var(--accent)]"
+                                          >
+                                            + Cursor
+                                          </button>`
+                                        : ''
+                                    }
+                                    <button
+                                      type="button"
+                                      onclick="removeInlineImage('${img.id}')"
+                                      title="Remover ilustração"
+                                      class="p-1.5 rounded-lg text-red-500 hover:bg-red-500/10"
+                                    >
+                                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                  </div>
+                                </div>
+                                <input
+                                  type="text"
+                                  value="${escapeHtml(img.caption)}"
+                                  oninput="updateInlineImageCaption('${img.id}', this.value)"
+                                  placeholder="Legenda opcional para esta ilustração..."
+                                  class="input-field w-full px-3 py-1.5 rounded-xl text-xs"
+                                />
+                              </div>
+                            </div>
+                          `
+                            )
+                            .join('')}
+                        </div>
+                      </div>`
+                    : ''
+                }
+              </div>
+            `
+                : `
+              <!-- MODO QUADRINHO / MANGÁ -->
+              <div class="space-y-4">
+                <div
+                  ondragover="event.preventDefault(); this.classList.add('dropzone-active')"
+                  ondragleave="this.classList.remove('dropzone-active')"
+                  ondrop="handleComicPagesDrop(event)"
+                  class="p-6 rounded-2xl border-2 border-dashed border-theme subtle-bg/50 text-center space-y-3 transition-colors"
+                >
+                  <div class="w-12 h-12 rounded-2xl surface border border-theme text-[var(--accent)] mx-auto flex items-center justify-center">
+                    <i data-lucide="images" class="w-6 h-6"></i>
+                  </div>
+                  <div>
+                    <div class="text-sm font-semibold">Arraste as páginas do mangá/HQ para cá</div>
+                    <div class="text-xs text-mut mt-0.5">
+                      Você pode selecionar várias páginas de uma vez — elas são ordenadas automaticamente (01, 02, 03...).
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                    <label class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">
+                      <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                      <span>Selecionar páginas</span>
+                      <input type="file" accept="image/*" multiple class="hidden" onchange="handleComicPagesUpload(event)" />
+                    </label>
+                    <button
+                      type="button"
+                      onclick="toggleComicUrlBox()"
+                      class="px-3.5 py-2 rounded-xl surface border border-theme hover:border-[var(--accent)] text-xs font-semibold text-sec inline-flex items-center gap-1.5"
+                    >
+                      <i data-lucide="link" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+                      <span>Página por link</span>
+                    </button>
+                  </div>
+                </div>
+
+                ${
+                  d.showComicUrlBox
+                    ? `<div class="flex gap-2 p-2.5 rounded-xl subtle-bg border border-theme">
+                        <input
+                          type="url"
+                          id="pub-comic-url-input"
+                          placeholder="https://exemplo.com/pagina-01.png"
+                          class="input-field flex-1 px-3 py-2 rounded-xl text-xs"
+                        />
+                        <button
+                          type="button"
+                          onclick="addComicPageByUrl()"
+                          class="btn-accent px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0"
+                        >
+                          Adicionar
+                        </button>
+                      </div>`
+                    : ''
+                }
+
+                ${
+                  d.pages.length > 0
+                    ? `<div class="space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-xs font-semibold text-sec">
+                            Páginas carregadas (${d.pages.length})
+                          </span>
+                          ${
+                            d.pages.length > 1
+                              ? `<button
+                                  type="button"
+                                  onclick="reverseComicPages()"
+                                  class="px-2.5 py-1 rounded-lg subtle-bg text-xs font-semibold text-sec hover:text-[var(--accent)] inline-flex items-center gap-1"
+                                >
+                                  <i data-lucide="arrow-up-down" class="w-3 h-3"></i>
+                                  <span>Inverter ordem</span>
+                                </button>`
+                              : ''
+                          }
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                          ${d.pages
+                            .map(
+                              (pg, idx) => `
+                            <div class="surface border border-theme rounded-2xl overflow-hidden flex flex-col">
+                              <div class="relative aspect-[3/4] bg-black/10">
+                                <img src="${escapeHtml(pg.src)}" alt="Página ${idx + 1}" class="w-full h-full object-cover" />
+                                <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-lg bg-black/70 text-white text-[10px] font-bold">
+                                  #${idx + 1}
+                                </span>
+                              </div>
+                              <div class="p-1.5 flex items-center justify-between gap-1 subtle-bg">
+                                <div class="flex items-center gap-0.5">
+                                  <button
+                                    type="button"
+                                    onclick="moveComicPage(${idx}, -1)"
+                                    ${idx === 0 ? 'disabled' : ''}
+                                    class="p-1 rounded-lg text-sec disabled:opacity-30"
+                                    title="Mover para antes"
+                                  >
+                                    <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onclick="moveComicPage(${idx}, 1)"
+                                    ${idx === d.pages.length - 1 ? 'disabled' : ''}
+                                    class="p-1 rounded-lg text-sec disabled:opacity-30"
+                                    title="Mover para depois"
+                                  >
+                                    <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                                  </button>
+                                </div>
+                                <button
+                                  type="button"
+                                  onclick="removeComicPage(${idx})"
+                                  class="p-1 rounded-lg text-red-500 hover:bg-red-500/10"
+                                  title="Remover página"
+                                >
+                                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                              </div>
+                            </div>
+                          `
+                            )
+                            .join('')}
+                        </div>
+                      </div>`
+                    : ''
+                }
+
+                <!-- Nota do Autor Opcional -->
+                <div>
+                  <label for="pub-author-note" class="block text-xs font-semibold text-sec mb-1">
+                    Nota do autor / comentários do capítulo <span class="text-mut font-normal">(opcional)</span>
+                  </label>
+                  <textarea
+                    id="pub-author-note"
+                    rows="3"
+                    oninput="syncPublishTextInputs()"
+                    placeholder="Alguma observação sobre o desenho ou a cena..."
+                    class="input-field w-full p-3 rounded-xl text-sm"
+                  >${escapeHtml(d.authorNote)}</textarea>
+                </div>
+              </div>
+            `
+            }
+
+            <!-- Botão Salvar -->
+            <div class="pt-3 border-t border-theme flex items-center justify-end gap-2">
+              <button
+                type="submit"
+                class="btn-accent px-6 py-3 rounded-xl text-sm font-semibold shadow-sm inline-flex items-center gap-2"
+              >
+                <i data-lucide="check" class="w-4 h-4"></i>
+                <span>${isEditing ? 'Salvar Alterações' : 'Publicar Capítulo'}</span>
+              </button>
+            </div>
+          </form>
+        </section>
+      `;
+    }
+
+    /* ============================================================
+       VIEW 4: MODO LEITURA (TEXTO COM ILUSTRAÇÕES + LEITOR DE MANGÁ)
+       ============================================================ */
+    function changeFontSize(delta) {
+      state.fontSize = Math.min(26, Math.max(14, state.fontSize + delta));
+      savePrefs();
+      const bodyEl = document.getElementById('reader-text-body');
+      if (bodyEl) {
+        bodyEl.style.fontSize = `${state.fontSize}px`;
+      }
+    }
+
+    function setComicReadingMode(mode) {
+      state.comicReadingMode = mode;
+      state.comicPageIndex = 0;
+      savePrefs();
+      render();
+    }
+
+    function toggleComicWidthMode() {
+      state.comicWidthMode = state.comicWidthMode === 'full' ? 'fit' : 'full';
+      savePrefs();
+      render();
+    }
+
+    function stepComicPage(delta) {
+      const story = state.stories.find((s) => s.id === state.activeStoryId);
+      const chapter = story?.chapters.find((c) => c.id === state.activeChapterId);
+      if (!chapter || !chapter.pages?.length) return;
+
+      const next = state.comicPageIndex + delta;
+      if (next >= 0 && next < chapter.pages.length) {
+        state.comicPageIndex = next;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function handleComicCanvasClick(event) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      const relX = (event.clientX - rect.left) / rect.width;
+      const isRtl = state.comicReadingMode === 'rtl';
+
+      if (relX < 0.32) {
+        stepComicPage(isRtl ? 1 : -1);
+      } else if (relX > 0.68) {
+        stepComicPage(isRtl ? -1 : 1);
+      } else {
+        openChapterLightbox(state.comicPageIndex);
+      }
+    }
+
+    function handleComicTouchStart(event) {
+      if (!event.touches?.[0]) return;
+      state.touchStartX = event.touches[0].clientX;
+      state.touchStartY = event.touches[0].clientY;
+    }
+
+    function handleComicTouchEnd(event) {
+      if (!event.changedTouches?.[0]) return;
+      const dx = event.changedTouches[0].clientX - state.touchStartX;
+      const dy = event.changedTouches[0].clientY - state.touchStartY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        const isRtl = state.comicReadingMode === 'rtl';
+        if (dx < 0) {
+          stepComicPage(isRtl ? -1 : 1);
+        } else {
+          stepComicPage(isRtl ? 1 : -1);
+        }
+      }
+    }
+
+    async function markReadAndNext(storyId, chapterId, nextChapterId) {
+      const story = state.stories.find((s) => s.id === storyId);
+      const chap = story?.chapters.find((c) => c.id === chapterId);
+      if (chap && !chap.read) {
+        chap.read = true;
+        await saveStoriesToStorage();
+      }
+      if (nextChapterId) {
+        openChapter(storyId, nextChapterId);
+      } else {
+        render();
+        showToast('Capítulo concluído e marcado como lido!', 'success');
+      }
+    }
+
+    function buildIllustrationFigureHtml(img, lightboxIndex) {
+      return `
+        <figure class="my-7 flex flex-col items-center">
+          <img
+            src="${escapeHtml(img.src)}"
+            alt="${escapeHtml(img.caption || 'Ilustração do capítulo')}"
+            onclick="openChapterLightbox(${lightboxIndex})"
+            class="max-w-full max-h-[75vh] rounded-2xl shadow-md border border-theme cursor-zoom-in transition-transform hover:scale-[1.01]"
+          />
+          ${
+            img.caption
+              ? `<figcaption class="text-xs sm:text-sm text-mut italic text-center mt-2.5 max-w-xl">${escapeHtml(img.caption)}</figcaption>`
+              : ''
+          }
+        </figure>
+      `;
+    }
+
+    function buildReaderTextHtml(chapter) {
+      const images = chapter.images || [];
+      const lightboxItems = [];
+      const registerLightbox = (img) => {
+        const idx = lightboxItems.length;
+        lightboxItems.push({ src: img.src, caption: img.caption || '' });
+        return idx;
+      };
+
+      const startImages = images.filter((i) => i.position === 'start');
+      const endImages = images.filter((i) => i.position === 'end');
+      const inlineMap = new Map();
+      const usedInlineIds = new Set();
+      images.filter((i) => i.position === 'inline').forEach((i) => inlineMap.set(Number(i.markerNum), i));
+
+      let html = '';
+
+      // Ilustrações no início
+      startImages.forEach((img) => {
+        html += buildIllustrationFigureHtml(img, registerLightbox(img));
+      });
+
+      // Corpo do texto preservando parágrafos e substituindo [imagem:N]
+      const rawText = chapter.content || '';
+      if (rawText.trim()) {
+        const blocks = rawText.split(/\n{2,}/);
+        blocks.forEach((block) => {
+          const trimmed = block.trim();
+          if (!trimmed) return;
+
+          // Verifica se o bloco contém marcadores [imagem:N]
+          const parts = trimmed.split(/(\[imagem:\d+\])/gi);
+          parts.forEach((part) => {
+            const match = part.match(/^\[imagem:(\d+)\]$/i);
+            if (match) {
+              const num = Number(match[1]);
+              const img = inlineMap.get(num);
+              if (img) {
+                usedInlineIds.add(img.id);
+                html += buildIllustrationFigureHtml(img, registerLightbox(img));
+              }
+            } else if (part.trim()) {
+              html += `<p class="mb-5 leading-[1.85]">${escapeHtml(part.trim()).replace(/\n/g, '<br />')}</p>`;
+            }
+          });
+        });
+      } else if (images.length === 0) {
+        html += `<p class="text-mut italic text-center py-8">Este capítulo ainda não possui texto.</p>`;
+      }
+
+      // Ilustrações marcadas como "No texto" cujo marcador foi apagado manualmente aparecem no final
+      images
+        .filter((i) => i.position === 'inline' && !usedInlineIds.has(i.id))
+        .forEach((img) => {
+          html += buildIllustrationFigureHtml(img, registerLightbox(img));
+        });
+
+      // Ilustrações no final
+      endImages.forEach((img) => {
+        html += buildIllustrationFigureHtml(img, registerLightbox(img));
+      });
+
+      state.currentReaderLightboxItems = lightboxItems;
+      return html;
+    }
+
+    function renderReaderView(main) {
+      const story = state.stories.find((s) => s.id === state.activeStoryId);
+      const chapIndex = story ? story.chapters.findIndex((c) => c.id === state.activeChapterId) : -1;
+      const chapter = chapIndex >= 0 ? story.chapters[chapIndex] : null;
+
+      if (!story || !chapter) {
+        navigateTo('library');
+        return;
+      }
+
+      const storyTitle = story.title?.trim() || 'História sem título';
+      const chapTitle = chapter.title?.trim() || `Capítulo ${chapIndex + 1}`;
+      const prevChap = chapIndex > 0 ? story.chapters[chapIndex - 1] : null;
+      const nextChap = chapIndex < story.chapters.length - 1 ? story.chapters[chapIndex + 1] : null;
+      const isComic = chapter.format === 'comic' || (chapter.pages && chapter.pages.length > 0);
+      const isFullBleedVertical =
+        isComic && state.comicReadingMode === 'vertical' && state.comicWidthMode === 'full';
+      const storyLang = getStoryLanguage(story);
+
+      // No modo Rolagem em tela cheia, libera a largura total do navegador (celular e notebook)
+      if (isFullBleedVertical) {
+        main.className = 'flex-1 w-full py-4 sm:py-6';
+      }
+
+      let contentSection = '';
+
+      if (isComic) {
+        const pages = chapter.pages || [];
+        state.currentReaderLightboxItems = pages.map((p, idx) => ({
+          src: p.src,
+          caption: `${chapTitle} — Página ${idx + 1} de ${pages.length}`
+        }));
+
+        if (state.comicPageIndex >= pages.length) {
+          state.comicPageIndex = Math.max(0, pages.length - 1);
+        }
+
+        const currentPage = pages[state.comicPageIndex];
+        const isRtl = state.comicReadingMode === 'rtl';
+
+        contentSection = `
+          <!-- Controles de Modo de Leitura de Mangá/HQ -->
+          <div translate="no" class="${isFullBleedVertical ? 'max-w-5xl mx-auto px-4 sm:px-6' : ''} flex flex-wrap items-center justify-between gap-2 pb-2">
+            <div class="flex items-center gap-1 p-1 rounded-xl subtle-bg border border-theme">
+              ${[
+                { id: 'vertical', label: 'Rolagem' },
+                { id: 'ltr', label: 'HQ (E→D)' },
+                { id: 'rtl', label: 'Mangá (D→E)' }
+              ]
+                .map(
+                  (m) => `
+                <button
+                  type="button"
+                  onclick="setComicReadingMode('${m.id}')"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                    state.comicReadingMode === m.id
+                      ? 'surface shadow-sm text-[var(--accent)]'
+                      : 'text-sec'
+                  }"
+                >
+                  ${m.label}
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+
+            ${
+              state.comicReadingMode === 'vertical'
+                ? `<button
+                    type="button"
+                    onclick="toggleComicWidthMode()"
+                    title="Alternar largura das páginas na rolagem"
+                    class="px-3 py-1.5 rounded-xl surface border border-theme hover:border-[var(--accent)] text-xs font-semibold text-sec inline-flex items-center gap-1.5 transition-colors"
+                  >
+                    <i data-lucide="${state.comicWidthMode === 'full' ? 'minimize-2' : 'maximize-2'}" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+                    <span>${state.comicWidthMode === 'full' ? 'Tela cheia (100%)' : 'Largura ajustada'}</span>
+                  </button>`
+                : pages.length > 0
+                ? `<span class="text-xs font-semibold text-sec">
+                    Página ${state.comicPageIndex + 1} de ${pages.length}
+                  </span>`
+                : ''
+            }
+          </div>
+
+          ${
+            pages.length === 0
+              ? `<div class="${isFullBleedVertical ? 'max-w-4xl mx-auto px-4 sm:px-6' : ''}">
+                  <div class="surface border border-theme rounded-3xl p-10 text-center text-sm text-mut">
+                    Nenhuma página adicionada neste capítulo ainda.
+                  </div>
+                </div>`
+              : state.comicReadingMode === 'vertical'
+              ? `<div class="${
+                  isFullBleedVertical
+                    ? 'w-full flex flex-col items-center gap-0'
+                    : '-mx-4 sm:mx-0 flex flex-col items-center gap-1 sm:gap-2'
+                }">
+                  ${pages
+                    .map(
+                      (pg, idx) => `
+                    <img
+                      src="${escapeHtml(pg.src)}"
+                      alt="Página ${idx + 1}"
+                      loading="lazy"
+                      onclick="openChapterLightbox(${idx})"
+                      class="${
+                        isFullBleedVertical
+                          ? 'block w-full h-auto cursor-zoom-in'
+                          : 'block w-full sm:max-w-3xl h-auto sm:rounded-xl shadow-sm cursor-zoom-in'
+                      }"
+                    />
+                  `
+                    )
+                    .join('')}
+                </div>`
+              : `<div class="space-y-3">
+                  <div
+                    class="-mx-4 sm:mx-0 relative flex items-center justify-center bg-black/5 sm:rounded-2xl overflow-hidden select-none cursor-pointer"
+                    onclick="handleComicCanvasClick(event)"
+                    ontouchstart="handleComicTouchStart(event)"
+                    ontouchend="handleComicTouchEnd(event)"
+                  >
+                    <img
+                      src="${escapeHtml(currentPage.src)}"
+                      alt="Página ${state.comicPageIndex + 1}"
+                      class="w-full sm:max-w-3xl max-h-[84dvh] object-contain mx-auto"
+                    />
+                  </div>
+
+                  <div translate="no" class="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onclick="stepComicPage(${isRtl ? 1 : -1})"
+                      ${isRtl ? (state.comicPageIndex >= pages.length - 1 ? 'disabled' : '') : state.comicPageIndex <= 0 ? 'disabled' : ''}
+                      class="px-4 py-2.5 rounded-xl surface border border-theme text-xs sm:text-sm font-semibold disabled:opacity-40 inline-flex items-center gap-1.5"
+                    >
+                      <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                      <span>${isRtl ? 'Próxima (Mangá)' : 'Anterior'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onclick="openChapterLightbox(${state.comicPageIndex})"
+                      class="p-2.5 rounded-xl subtle-bg text-sec"
+                      title="Ampliar página"
+                    >
+                      <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                    </button>
+
+                    <button
+                      type="button"
+                      onclick="stepComicPage(${isRtl ? -1 : 1})"
+                      ${isRtl ? (state.comicPageIndex <= 0 ? 'disabled' : '') : state.comicPageIndex >= pages.length - 1 ? 'disabled' : ''}
+                      class="px-4 py-2.5 rounded-xl surface border border-theme text-xs sm:text-sm font-semibold disabled:opacity-40 inline-flex items-center gap-1.5"
+                    >
+                      <span>${isRtl ? 'Anterior' : 'Próxima'}</span>
+                      <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+
+                  <p translate="no" class="text-[11px] text-mut text-center">
+                    ${
+                      isRtl
+                        ? 'Modo Mangá: toque à esquerda, deslize ou use a seta ← para avançar.'
+                        : 'Modo HQ: toque à direita, deslize ou use a seta → para avançar.'
+                    } Toque no centro para ampliar.
+                  </p>
+                </div>`
+          }
+
+          ${
+            chapter.authorNote?.trim()
+              ? `<div class="${isFullBleedVertical ? 'max-w-4xl mx-auto px-4 sm:px-6' : ''}">
+                  <div class="surface border border-theme rounded-2xl p-4 sm:p-5 space-y-1.5">
+                    <div translate="no" class="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">Nota do Autor</div>
+                    <p class="text-sm text-sec leading-relaxed">${escapeHtml(chapter.authorNote).replace(/\n/g, '<br />')}</p>
+                  </div>
+                </div>`
+              : ''
+          }
+        `;
+      } else {
+        const renderedTextHtml = buildReaderTextHtml(chapter);
+        contentSection = `
+          <article
+            lang="${storyLang === 'en' ? 'en' : 'pt-BR'}"
+            class="surface border border-theme rounded-3xl px-5 py-7 sm:px-10 sm:py-11 shadow-sm"
+          >
+            <header class="text-center pb-7 mb-7 border-b border-theme space-y-2">
+              <div class="text-xs uppercase tracking-widest text-mut font-semibold">
+                ${escapeHtml(storyTitle)}
+              </div>
+              <h1 class="font-display font-bold text-2xl sm:text-3xl leading-tight">
+                ${escapeHtml(chapTitle)}
+              </h1>
+            </header>
+
+            <div
+              id="reader-text-body"
+              class="font-reading max-w-none"
+              style="font-size: ${state.fontSize}px;"
+            >
+              ${renderedTextHtml}
+            </div>
+          </article>
+        `;
+      }
+
+      main.innerHTML = `
+        <section class="${isFullBleedVertical ? 'w-full' : isComic ? 'max-w-4xl mx-auto' : 'max-w-3xl mx-auto'} space-y-5 fade-in">
+          <!-- Barra Superior do Leitor -->
+          <div translate="no" class="${isFullBleedVertical ? 'max-w-5xl mx-auto px-4 sm:px-6' : ''} flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onclick="navigateTo('story', '${story.id}')"
+              class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-sec hover:text-[var(--accent)] transition-colors"
+            >
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span class="truncate max-w-[180px] sm:max-w-xs">${escapeHtml(storyTitle)}</span>
+            </button>
+
+            <div class="flex items-center gap-1.5">
+              ${
+                !isComic
+                  ? `<div class="flex items-center rounded-xl subtle-bg border border-theme overflow-hidden">
+                      <button
+                        type="button"
+                        onclick="changeFontSize(-1)"
+                        title="Diminuir fonte"
+                        class="px-2.5 py-1.5 text-xs font-bold text-sec hover:text-[var(--accent)]"
+                      >A-</button>
+                      <button
+                        type="button"
+                        onclick="changeFontSize(1)"
+                        title="Aumentar fonte"
+                        class="px-2.5 py-1.5 text-xs font-bold text-sec hover:text-[var(--accent)] border-l border-theme"
+                      >A+</button>
+                    </div>`
+                  : ''
+              }
+
+              <button
+                type="button"
+                onclick="toggleChapterRead(event, '${story.id}', '${chapter.id}')"
+                class="px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 border transition-colors ${
+                  chapter.read
+                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
+                    : 'surface border-theme text-sec hover:border-[var(--accent)]'
+                }"
+              >
+                <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                <span>${chapter.read ? 'Lido' : 'Marcar lido'}</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="openPublishForm('${story.id}', '${chapter.id}')"
+                title="Editar capítulo"
+                class="p-2 rounded-xl surface border border-theme text-sec hover:text-[var(--accent)]"
+              >
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          ${
+            isComic
+              ? `<div class="${isFullBleedVertical ? 'max-w-5xl mx-auto px-4 sm:px-6' : ''} text-center space-y-1">
+                  <h1 class="font-display font-bold text-xl sm:text-2xl">${escapeHtml(chapTitle)}</h1>
+                </div>`
+              : ''
+          }
+
+          <!-- Conteúdo (Texto ou Mangá) -->
+          ${contentSection}
+
+          <!-- Rodapé do Leitor: Marcar como Lido + Navegação entre Capítulos -->
+          <div class="${isFullBleedVertical ? 'max-w-4xl mx-auto px-4 sm:px-6' : ''}">
+            <div translate="no" class="surface border border-theme rounded-3xl p-4 sm:p-5 space-y-4">
+              <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="text-xs sm:text-sm text-sec text-center sm:text-left">
+                  ${
+                    chapter.read
+                      ? 'Você já marcou este capítulo como lido.'
+                      : 'Terminou este capítulo? Marque como lido para acompanhar seu progresso.'
+                  }
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onclick="toggleChapterRead(event, '${story.id}', '${chapter.id}')"
+                    class="px-4 py-2 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                      chapter.read
+                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
+                        : 'subtle-bg border-theme text-sec hover:border-[var(--accent)]'
+                    }"
+                  >
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>${chapter.read ? 'Lido (desmarcar)' : 'Marcar como lido'}</span>
+                  </button>
+                  ${
+                    nextChap
+                      ? `<button
+                          type="button"
+                          onclick="markReadAndNext('${story.id}', '${chapter.id}', '${nextChap.id}')"
+                          class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm"
+                        >
+                          <span>Marcar lido e avançar</span>
+                          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>`
+                      : ''
+                  }
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-theme">
+                ${
+                  prevChap
+                    ? `<button
+                        type="button"
+                        onclick="openChapter('${story.id}', '${prevChap.id}')"
+                        class="px-3.5 py-2.5 rounded-xl subtle-bg hover:border-[var(--accent)] border border-transparent text-left transition-colors min-w-0"
+                      >
+                        <div class="text-[10px] uppercase tracking-wider text-mut">Anterior</div>
+                        <div class="text-xs sm:text-sm font-semibold truncate">${escapeHtml(prevChap.title || 'Capítulo anterior')}</div>
+                      </button>`
+                    : `<div></div>`
+                }
+
+                ${
+                  nextChap
+                    ? `<button
+                        type="button"
+                        onclick="openChapter('${story.id}', '${nextChap.id}')"
+                        class="px-3.5 py-2.5 rounded-xl subtle-bg hover:border-[var(--accent)] border border-transparent text-right transition-colors min-w-0"
+                      >
+                        <div class="text-[10px] uppercase tracking-wider text-mut">Próximo</div>
+                        <div class="text-xs sm:text-sm font-semibold truncate">${escapeHtml(nextChap.title || 'Próximo capítulo')}</div>
+                      </button>`
+                    : `<button
+                        type="button"
+                        onclick="navigateTo('story', '${story.id}')"
+                        class="px-3.5 py-2.5 rounded-xl subtle-bg text-right transition-colors"
+                      >
+                        <div class="text-[10px] uppercase tracking-wider text-mut">Fim dos capítulos</div>
+                        <div class="text-xs sm:text-sm font-semibold text-[var(--accent)]">Voltar à história</div>
+                      </button>`
+                }
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    /* ============================================================
+       LIGHTBOX (VISUALIZAÇÃO AMPLIADA EM TELA CHEIA)
+       ============================================================ */
+    function openChapterLightbox(startIndex = 0) {
+      if (!state.currentReaderLightboxItems.length) return;
+      openLightbox(state.currentReaderLightboxItems, startIndex);
+    }
+
+    function openLightbox(items, startIndex = 0) {
+      const modal = document.getElementById('lightbox-modal');
+      if (!modal || !items.length) return;
+      state.lightbox.items = items;
+      state.lightbox.index = Math.max(0, Math.min(startIndex, items.length - 1));
+      updateLightboxUI();
+      modal.classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox-modal')?.classList.add('hidden');
+    }
+
+    function stepLightbox(delta) {
+      const total = state.lightbox.items.length;
+      if (total <= 1) return;
+      state.lightbox.index = (state.lightbox.index + delta + total) % total;
+      updateLightboxUI();
+    }
+
+    function updateLightboxUI() {
+      const item = state.lightbox.items[state.lightbox.index];
+      if (!item) return;
+      const total = state.lightbox.items.length;
+
+      document.getElementById('lightbox-img').src = item.src;
+      document.getElementById('lightbox-counter').textContent =
+        total > 1 ? `${state.lightbox.index + 1} / ${total}` : '';
+
+      const capEl = document.getElementById('lightbox-caption');
+      if (item.caption) {
+        capEl.textContent = item.caption;
+        capEl.classList.remove('hidden');
+      } else {
+        capEl.classList.add('hidden');
+      }
+
+      document.getElementById('lightbox-prev').classList.toggle('hidden', total <= 1);
+      document.getElementById('lightbox-next').classList.toggle('hidden', total <= 1);
+    }
+
+    /* ============================================================
+       MODAL DE BACKUP & EXPORTAÇÃO PARA GITHUB / VERCEL
+       ============================================================ */
+    function captureCleanTemplate() {
+      try {
+        const clone = document.documentElement.cloneNode(true);
+        // Remove estilos dinâmicos injetados em tempo de execução pelo Tailwind CDN
+        clone.querySelectorAll('head style').forEach((styleEl) => {
+          if (styleEl.id !== 'app-custom-styles') {
+            styleEl.remove();
+          }
+        });
+        const mainEl = clone.querySelector('#app-main');
+        if (mainEl) mainEl.innerHTML = '';
+        const toastEl = clone.querySelector('#toast-container');
+        if (toastEl) toastEl.innerHTML = '';
+        state.cleanHtmlTemplate = '<!DOCTYPE html>\n' + clone.outerHTML;
+      } catch (err) {
+        state.cleanHtmlTemplate = '';
+      }
+    }
+
+    function readEmbeddedStoriesPayload() {
+      try {
+        const el = document.getElementById('embedded-stories-data');
+        if (!el) return null;
+        const raw = (el.textContent || '').trim();
+        if (!raw || raw === 'null') return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.stories)) {
+          return parsed;
+        }
+      } catch (err) {
+        console.warn('Falha ao ler histórias embutidas:', err);
+      }
+      return null;
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function triggerBlobDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        a.remove();
+        URL.revokeObjectURL(url);
+      }, 60000);
+    }
+
+    function openBackupModal(tab = 'export') {
+      const modal = document.getElementById('backup-modal');
+      if (!modal) return;
+      prepareBackupExport();
+      switchBackupTab(tab);
+      modal.classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeBackupModal() {
+      document.getElementById('backup-modal')?.classList.add('hidden');
+      const previewEl = document.getElementById('backup-export-text');
+      if (previewEl) {
+        previewEl.classList.add('hidden');
+        previewEl.value = '';
+      }
+      const toggleBtn = document.getElementById('backup-preview-toggle');
+      if (toggleBtn) toggleBtn.textContent = 'Ver texto manualmente';
+    }
+
+    function switchBackupTab(tab) {
+      const expBtn = document.getElementById('backup-tab-export');
+      const impBtn = document.getElementById('backup-tab-import');
+      const expPanel = document.getElementById('backup-panel-export');
+      const impPanel = document.getElementById('backup-panel-import');
+
+      const activeCls = 'py-2 rounded-lg text-xs font-semibold surface shadow-sm text-[var(--accent)] transition-colors';
+      const inactiveCls = 'py-2 rounded-lg text-xs font-semibold text-sec transition-colors';
+
+      if (expBtn) expBtn.className = tab === 'export' ? activeCls : inactiveCls;
+      if (impBtn) impBtn.className = tab === 'import' ? activeCls : inactiveCls;
+      if (expPanel) expPanel.classList.toggle('hidden', tab !== 'export');
+      if (impPanel) impPanel.classList.toggle('hidden', tab !== 'import');
+    }
+
+    function prepareBackupExport() {
+      const payload = {
+        app: 'AtelieLiterario',
+        version: 2,
+        exportedAt: Date.now(),
+        stories: state.stories
+      };
+      state.backupJsonString = JSON.stringify(payload);
+
+      const totalChapters = state.stories.reduce((acc, s) => acc + (s.chapters?.length || 0), 0);
+      const byteSize = new Blob([state.backupJsonString]).size;
+      const summaryEl = document.getElementById('backup-stats-summary');
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <span><strong>${state.stories.length}</strong> ${state.stories.length === 1 ? 'história' : 'histórias'} · <strong>${totalChapters}</strong> ${totalChapters === 1 ? 'capítulo' : 'capítulos'}</span>
+          <span class="font-mono text-[11px] text-mut">${formatBytes(byteSize)}</span>
+        `;
+      }
+    }
+
+    function downloadBackupFile(ext = 'txt') {
+      if (!state.backupJsonString) prepareBackupExport();
+      const dateTag = new Date().toISOString().slice(0, 10);
+      const isTxt = ext === 'txt';
+      const filename = `atelie-literario-backup-${dateTag}.${isTxt ? 'txt' : 'json'}`;
+      const mime = isTxt ? 'text/plain;charset=utf-8' : 'application/json;charset=utf-8';
+      triggerBlobDownload(state.backupJsonString, filename, mime);
+      showToast(`Arquivo ${filename} baixado!`, 'success');
+    }
+
+    function downloadEmbeddedSiteHtml() {
+      try {
+        if (!state.cleanHtmlTemplate) {
+          showToast('Recarregue a página para gerar o arquivo do site.', 'error');
+          return;
+        }
+        const payload = {
+          app: 'AtelieLiterario',
+          version: 2,
+          exportedAt: Date.now(),
+          stories: state.stories
+        };
+        const safeJson = JSON.stringify(payload).replace(/<\/script/gi, '<' + '\\/script');
+        const tagPattern = new RegExp(
+          '<script id="embedded-stories-data" type="application/json">[\\s\\S]*?<' + '/script>',
+          'i'
+        );
+        if (!tagPattern.test(state.cleanHtmlTemplate)) {
+          showToast('Não foi possível embutir os dados neste navegador.', 'error');
+          return;
+        }
+
+        const updatedHtml = state.cleanHtmlTemplate.replace(
+          tagPattern,
+          '<script id="embedded-stories-data" type="application/json">' + safeJson + '<' + '/script>'
+        );
+
+        const sizeBytes = new Blob([updatedHtml]).size;
+        triggerBlobDownload(updatedHtml, 'index.html', 'text/html;charset=utf-8');
+
+        if (sizeBytes > 24 * 1024 * 1024) {
+          showToast('index.html baixado, mas passou de 24 MB (limite de upload web do GitHub).', 'info');
+        } else {
+          showToast('index.html baixado com suas histórias! Suba no GitHub para atualizar na Vercel.', 'success');
+        }
+      } catch (err) {
+        showToast('Erro ao gerar index.html atualizado.', 'error');
+      }
+    }
+
+    function toggleBackupPreview() {
+      const textArea = document.getElementById('backup-export-text');
+      const btn = document.getElementById('backup-preview-toggle');
+      if (!textArea) return;
+
+      const willShow = textArea.classList.contains('hidden');
+      if (willShow) {
+        if (!state.backupJsonString) prepareBackupExport();
+        if (state.backupJsonString.length > 500000) {
+          showToast('O backup tem imagens grandes; prefira baixar o arquivo (.txt ou index.html).', 'info');
+        }
+        textArea.value = state.backupJsonString;
+        textArea.classList.remove('hidden');
+        if (btn) btn.textContent = 'Ocultar texto';
+      } else {
+        textArea.classList.add('hidden');
+        textArea.value = '';
+        if (btn) btn.textContent = 'Ver texto manualmente';
+      }
+    }
+
+    function copyBackupJson() {
+      if (!state.backupJsonString) prepareBackupExport();
+      const temp = document.createElement('textarea');
+      temp.value = state.backupJsonString;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.focus();
+      temp.select();
+      try {
+        const ok = document.execCommand('copy');
+        if (ok) {
+          showToast('Texto do backup copiado!', 'success');
+        } else {
+          showToast('Não foi possível copiar automaticamente. Use o botão de baixar arquivo.', 'info');
+        }
+      } catch (err) {
+        showToast('Não foi possível copiar automaticamente. Use o botão de baixar arquivo.', 'info');
+      } finally {
+        temp.remove();
+      }
+    }
+
+    function handleBackupFileImport(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => applyImportedBackupJson(e.target.result);
+      reader.onerror = () => showToast('Não foi possível ler o arquivo selecionado.', 'error');
+      reader.readAsText(file);
+    }
+
+    function importBackupFromText() {
+      const raw = document.getElementById('backup-import-text')?.value.trim();
+      if (!raw) {
+        showToast('Cole o texto do backup antes de restaurar.', 'error');
+        return;
+      }
+      applyImportedBackupJson(raw);
+    }
+
+    async function applyImportedBackupJson(rawJson) {
+      try {
+        const cleaned = String(rawJson || '').replace(/^\uFEFF/, '').trim();
+        const parsed = JSON.parse(cleaned);
+        const importedList = Array.isArray(parsed) ? parsed : parsed?.stories;
+        if (!Array.isArray(importedList)) {
+          throw new Error('Formato de backup inválido.');
+        }
+
+        state.stories = importedList.map((s, idx) => normalizeStory(s, idx));
+        await saveStoriesToStorage();
+        closeBackupModal();
+        navigateTo('library');
+        showToast(`Backup restaurado (${state.stories.length} histórias)!`, 'success');
+      } catch (err) {
+        showToast('Arquivo ou texto inválido. Verifique se escolheu o backup certo.', 'error');
+      }
+    }
+
+    /* ============================================================
+       TEMAS (CLARO / SÉPIA / ESCURO)
+       ============================================================ */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const themeColors = { light: '#faf8f5', sepia: '#f4ecd8', dark: '#131211' };
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) metaTheme.setAttribute('content', themeColors[theme] || '#faf8f5');
+
+      ['light', 'sepia', 'dark'].forEach((t) => {
+        const btn = document.getElementById(`theme-btn-${t}`);
+        if (!btn) return;
+        btn.className = `px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1 transition-colors ${
+          t === theme ? 'surface shadow-sm text-[var(--accent)] font-semibold' : 'text-sec hover:text-[var(--text-primary)]'
+        }`;
+      });
+    }
+
+    function setTheme(theme) {
+      state.theme = theme;
+      applyTheme(theme);
+      savePrefs();
+    }
+
+    function cycleTheme() {
+      const order = ['light', 'sepia', 'dark'];
+      const next = order[(order.indexOf(state.theme) + 1) % order.length];
+      setTheme(next);
+      const labels = { light: 'Tema Claro', sepia: 'Tema Sépia', dark: 'Tema Escuro' };
+      showToast(labels[next], 'info');
+    }
+
+    /* ============================================================
+       ATALHOS DE TECLADO E INICIALIZAÇÃO
+       ============================================================ */
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeLightbox();
+        closeCardCreator();
+        closeConfirmModal();
+        closeBackupModal();
+        closeCardMenu();
+        return;
+      }
+
+      const lightboxVisible = !document.getElementById('lightbox-modal')?.classList.contains('hidden');
+      if (lightboxVisible) {
+        if (e.key === 'ArrowLeft') stepLightbox(-1);
+        if (e.key === 'ArrowRight') stepLightbox(1);
+        return;
+      }
+
+      // Navegação por teclado no leitor de mangá/HQ (página única)
+      if (state.view === 'reader' && state.comicReadingMode !== 'vertical') {
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+        const story = state.stories.find((s) => s.id === state.activeStoryId);
+        const chapter = story?.chapters.find((c) => c.id === state.activeChapterId);
+        if (!chapter || !chapter.pages?.length) return;
+
+        const isRtl = state.comicReadingMode === 'rtl';
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          stepComicPage(isRtl ? 1 : -1);
+        }
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          stepComicPage(isRtl ? -1 : 1);
+        }
+      }
+    });
+
+    document.addEventListener('click', () => {
+      if (state.openCardMenuId !== null) {
+        closeCardMenu();
+      }
+    });
+
+    async function initApp() {
+      try {
+        // Captura o HTML limpo antes de renderizar views e ícones (usado ao exportar index.html)
+        captureCleanTemplate();
+        loadPrefs();
+        applyTheme(state.theme);
+
+        const stored = await loadStoriesFromStorage();
+        const embedded = readEmbeddedStoriesPayload();
+        const alreadySeeded = localStorage.getItem(LS_SEEDED_KEY) === '1';
+        const lastEmbeddedTs = Number(localStorage.getItem(LS_EMBEDDED_TS_KEY) || 0);
+        const embeddedTs = Number(embedded?.exportedAt || 0);
+
+        if (embedded && embeddedTs > lastEmbeddedTs) {
+          // Mantém capítulos já marcados como lidos neste aparelho ao receber atualização do GitHub/Vercel
+          const localReadIds = new Set();
+          if (Array.isArray(stored)) {
+            stored.forEach((s) => {
+              (s.chapters || []).forEach((c) => {
+                if (c.read && c.id) localReadIds.add(c.id);
+              });
+            });
+          }
+
+          state.stories = embedded.stories.map((s, idx) => {
+            const normalized = normalizeStory(s, idx);
+            normalized.chapters.forEach((c) => {
+              if (localReadIds.has(c.id)) c.read = true;
+            });
+            return normalized;
+          });
+
+          localStorage.setItem(LS_EMBEDDED_TS_KEY, String(embeddedTs));
+          localStorage.setItem(LS_SEEDED_KEY, '1');
+          await saveStoriesToStorage();
+        } else if (Array.isArray(stored)) {
+          state.stories = stored.map((s, idx) => normalizeStory(s, idx));
+        } else if (embedded) {
+          state.stories = embedded.stories.map((s, idx) => normalizeStory(s, idx));
+          localStorage.setItem(LS_SEEDED_KEY, '1');
+          await saveStoriesToStorage();
+        } else if (!alreadySeeded) {
+          state.stories = [createEnglishExampleStory()];
+          localStorage.setItem(LS_SEEDED_KEY, '1');
+          await saveStoriesToStorage();
+        } else {
+          state.stories = [];
+        }
+
+        render();
+      } catch (err) {
+        console.error('Erro ao iniciar Ateliê Literário:', err);
+        state.stories = [createEnglishExampleStory()];
+        render();
+      }
+    }
+
+    window.addEventListener('load', () => {
+      if (!document.getElementById('app-main')?.innerHTML) {
+        initApp();
+      }
+    });
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+
+</body></html>
